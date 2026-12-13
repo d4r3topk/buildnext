@@ -1,14 +1,23 @@
 #!/bin/sh
-# Blocks a push when tracked files contain any term from a private denylist.
+# Blocks a push when tracked files or commit history contain a term from a private denylist.
 # The list lives outside the repo: ~/.config/buildnext/denylist.txt (one term per line, # for comments).
 # Enable once per clone: git config core.hooksPath .githooks
 list="${BUILDNEXT_DENYLIST:-$HOME/.config/buildnext/denylist.txt}"
-[ -f "$list" ] || exit 0
-terms=$(grep -v '^[[:space:]]*#' "$list" | grep -v '^[[:space:]]*$')
-[ -n "$terms" ] || exit 0
-hits=$(echo "$terms" | git grep -n -i -F -f - -- . ':!package-lock.json' || true)
-if [ -n "$hits" ]; then
-  echo "pre-push: private terms found in tracked files:" >&2
-  echo "$hits" >&2
+if [ ! -f "$list" ]; then
+  echo "pre-push: no denylist at $list; skipping private-term scan" >&2
+  exit 0
+fi
+patterns=$(mktemp)
+trap 'rm -f "$patterns"' EXIT
+grep -v -e '^[[:space:]]*#' -e '^[[:space:]]*$' "$list" > "$patterns"
+[ -s "$patterns" ] || exit 0
+
+file_hits=$(git grep -n -i -F -f "$patterns" -- . ':!package-lock.json' || true)
+log_hits=$(git log --format='%h %an <%ae>%n%B' | grep -i -F -f "$patterns" || true)
+
+if [ -n "$file_hits" ] || [ -n "$log_hits" ]; then
+  echo "pre-push: private terms found." >&2
+  [ -n "$file_hits" ] && printf 'tracked files:\n%s\n' "$file_hits" >&2
+  [ -n "$log_hits" ] && printf 'commit history:\n%s\n' "$log_hits" >&2
   exit 1
 fi
