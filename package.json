@@ -1,0 +1,18 @@
+{
+  "name": "buildnext",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Find what to build next from real demand: Agent Skills that rank unmet feature requests across GitHub issues and score ideas on a transparent rubric.",
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "test": "node --test \"skills/**/tests/*.test.ts\"",
+    "typecheck": "tsc --noEmit",
+    "check": "npm run typecheck && npm test"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.0"
+  }
+}

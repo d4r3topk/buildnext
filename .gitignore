@@ -1,0 +1,7 @@
+node_modules/
+.buildnext/
+buildnext-reports/
+profile.md
+.DS_Store
+*.log
+.env*
