@@ -10,4 +10,8 @@ All notable changes. Format: [Keep a Changelog](https://keepachangelog.com/en/1.
 - `buildnext` skill: domain and background to the 2 best ideas with a plan, after 2-3 revision rounds, or "don't build yet".
 - CLI commands `repos`, `issues`, `signals`, `search`, `rank` with a 24h cache and rate-limit backoff.
 - Claude Code plugin and marketplace manifests; `/unshipped`, `/score`, `/buildnext` commands.
+- `score.ts` for idea-score totals, weight renormalization and verdicts.
 - Example report: self-hosted web analytics.
+
+### Security
+- GitHub token sent only to https://api.github.com; repo names restricted to `owner/name`; run files kept inside the working directory; cache written atomically with user-only permissions.
