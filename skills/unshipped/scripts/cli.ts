@@ -12,6 +12,7 @@ import {
   fetchDiscussions,
   getRepo,
   getStarHistory,
+  googleSuggestions,
   npmDownloadsByMonth,
   pypiDownloadsByMonth,
   searchIssues,
@@ -31,6 +32,8 @@ Commands:
            (issues + open GitHub Discussions; upvotes count as 👍)
   signals  --term "<phrase>" (repeatable) [--years 8]
            [--npm <pkg>] [--pypi <pkg>]                          -> signals.json
+  search   --term "<phrase>" (repeatable)                        -> search.json
+           (Google autocomplete for the term and intent variants)
   rank     [--clusters <file>] [--exclude <file>]                -> ranked.json
            (exclude file: {"<url>": "reason"}; default <run>/excluded.json)
 
@@ -125,6 +128,19 @@ async function runSignals(args: ParsedArgs, runDir: string): Promise<void> {
   })
 }
 
+async function runSearch(args: ParsedArgs, runDir: string): Promise<void> {
+  const options = fetchOptionsFor(args, false)
+  const terms = getList(args, 'term')
+  if (terms.length === 0) throw new Error('Give at least one --term.')
+  const results = []
+  for (const term of terms) results.push({ term, suggestions: await googleSuggestions(term, options) })
+  writeJson(join(runDir, 'search.json'), {
+    generatedAt: new Date().toISOString(),
+    source: 'Google autocomplete (unofficial, no key): shows demand exists, not volume',
+    results,
+  })
+}
+
 function runRank(args: ParsedArgs, runDir: string): void {
   const excludePath = getString(args, 'exclude', join(runDir, 'excluded.json'))
   const excluded = existsSync(excludePath) ? readJson<Record<string, string>>(excludePath) : {}
@@ -156,6 +172,8 @@ async function main(): Promise<void> {
       return runIssues(args, runDir)
     case 'signals':
       return runSignals(args, runDir)
+    case 'search':
+      return runSearch(args, runDir)
     case 'rank':
       return runRank(args, runDir)
     default:

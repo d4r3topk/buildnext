@@ -190,3 +190,22 @@ export async function fetchDiscussions(repo: string, limit: number, options: Fet
     .sort((a, b) => b.reactionsPlusOne - a.reactionsPlusOne || b.comments - a.comments)
     .slice(0, limit)
 }
+
+/** Query variants that reveal intent: problems, comparisons, alternatives, tooling. */
+export const SEARCH_VARIANTS = ['{t}', 'how to {t}', 'best {t}', '{t} alternative', '{t} vs', '{t} open source', '{t} github'] as const
+
+/**
+ * Google autocomplete suggestions (unofficial endpoint, no key). Shows what
+ * people actually search around a term; it signals that demand exists, not
+ * how much. Results can include unrelated meanings, so the agent filters them.
+ */
+export async function googleSuggestions(term: string, options: FetchOptions): Promise<Record<string, string[]>> {
+  const result: Record<string, string[]> = {}
+  for (const variant of SEARCH_VARIANTS) {
+    const query = variant.replace('{t}', term)
+    const url = `https://suggestqueries.google.com/complete/search?client=firefox&hl=en&q=${encodeURIComponent(query)}`
+    const { body } = await fetchJson(url, { ...options, headers: { 'User-Agent': 'buildnext-unshipped' } })
+    result[query] = asArray(asArray(body)[1]).map((suggestion) => asString(suggestion)).filter(Boolean)
+  }
+  return result
+}
