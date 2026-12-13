@@ -1,0 +1,14 @@
+# buildnext
+
+> Open-source Agent Skills for Claude Code that find unmet feature requests in GitHub issues and discussions, score project ideas on a transparent 0-100 rubric, and recommend the 2 best ideas to build in a domain, or say that nothing is worth building yet.
+
+## Skills
+- [unshipped](skills/unshipped/SKILL.md): ranks what users keep asking for and no one has shipped, across competing repos, with explained scores, takeoff years and search demand
+- [idea-score](skills/idea-score/SKILL.md): gates plus a weighted rubric; extendable through a profile file
+- [rubric](skills/idea-score/rubric.md): the default gates, dimensions, anchors and verdict bands
+- [buildnext](skills/buildnext/SKILL.md): domain plus background to the 2 best evidence-backed ideas with a plan
+
+## Docs
+- [README](README.md): install, quick start, scoring formula, comparison, FAQ
+- [Example report](examples/self-hosted-web-analytics.md): self-hosted web analytics
+- [Profile template](profile.example.md)
