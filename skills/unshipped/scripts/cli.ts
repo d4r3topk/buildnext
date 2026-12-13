@@ -5,7 +5,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, relative, resolve, isAbsolute } from 'node:path'
 import { assertRepoName, getList, getNumber, getString, parseArgs, type ParsedArgs } from './lib/args.ts'
 import { githubHeaders, resolveGithubToken, type FetchOptions } from './lib/http.ts'
-import { rankClusters, type Cluster, type IssueRecord } from './lib/rank.ts'
+import { rankClusters, sanitizeClusters, type IssueRecord } from './lib/rank.ts'
 import {
   countHackerNewsStories,
   countReposCreated,
@@ -188,8 +188,11 @@ function runRank(args: ParsedArgs, runDir: string): void {
   const excluded = existsSync(excludePath) ? readJson<Record<string, string>>(excludePath) : {}
   const issues = readJson<IssueRecord[]>(join(runDir, 'issues.json')).filter((issue) => !Object.hasOwn(excluded, issue.url))
   const clustersPath = insideCwd(getString(args, 'clusters', join(runDir, 'clusters.json')))
-  const clusters = existsSync(clustersPath) ? readJson<Cluster[]>(clustersPath) : []
-  if (clusters.length === 0) process.stderr.write('note: no clusters file; ranking issues individually\n')
+  const rawClusters: unknown = existsSync(clustersPath) ? readJson<unknown>(clustersPath) : []
+  const { clusters, unmatchedUrls, duplicateUrls } = sanitizeClusters(rawClusters, new Set(issues.map((issue) => issue.url)))
+  if (clusters.length === 0) process.stderr.write('note: no valid clusters; ranking issues individually\n')
+  if (unmatchedUrls.length > 0) process.stderr.write(`warning: ${unmatchedUrls.length} cluster URLs match no fetched item: ${unmatchedUrls.slice(0, 5).join(', ')}\n`)
+  if (duplicateUrls.length > 0) process.stderr.write(`warning: ${duplicateUrls.length} URLs appeared in more than one cluster; kept the first\n`)
   process.stderr.write(`ranking ${issues.length} items (${Object.keys(excluded).length} excluded)\n`)
   const ranked = rankClusters(issues, clusters, new Date())
   writeJson(join(runDir, 'ranked.json'), ranked)

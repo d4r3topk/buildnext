@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { rankClusters, scoreIssue, type IssueRecord } from '../scripts/lib/rank.ts'
+import { rankClusters, sanitizeClusters, scoreIssue, type IssueRecord } from '../scripts/lib/rank.ts'
 
 const NOW = new Date('2026-12-01T00:00:00Z')
 
@@ -80,4 +80,30 @@ test('applies the declined penalty to a cluster only when every member was decli
   const open = issue({ url: 'd2', number: 2, reactionsPlusOne: 5, reactionsTotal: 5 })
   const ranked = rankClusters([declined, open], [{ id: 'mixed', label: 'Mixed', issueUrls: ['d1', 'd2'] }], NOW)
   assert.equal(ranked[0]?.breakdown.declinedPenalty, 0)
+})
+
+test('scores an issue with a missing date instead of returning NaN', () => {
+  const result = scoreIssue(issue({ createdAt: '' }), NOW)
+  assert.equal(result.breakdown.age, 0)
+  assert.equal(Number.isFinite(result.score), true)
+})
+
+test('sanitizes agent-written clusters so no issue counts twice', () => {
+  const raw = [
+    { id: 'a', label: 'A', issueUrls: ['u1', 'u1', 'u2', 'ghost'] },
+    { id: 'b', label: 'B', issueUrls: ['u2', 'u3'] },
+    { id: 'bad', issueUrls: 'u4' },
+    'nonsense',
+  ]
+  const result = sanitizeClusters(raw, new Set(['u1', 'u2', 'u3']))
+  assert.deepEqual(result.clusters, [
+    { id: 'a', label: 'A', issueUrls: ['u1', 'u2'] },
+    { id: 'b', label: 'B', issueUrls: ['u3'] },
+  ])
+  assert.deepEqual(result.unmatchedUrls, ['ghost'])
+  assert.deepEqual(result.duplicateUrls, ['u2'])
+})
+
+test('treats a non-array clusters file as no clusters', () => {
+  assert.deepEqual(sanitizeClusters({ not: 'an array' }, new Set()).clusters, [])
 })

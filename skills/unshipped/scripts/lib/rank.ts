@@ -84,12 +84,17 @@ function scoreDemand(demand: Demand): IssueScore['breakdown'] {
 const sumBreakdown = (breakdown: IssueScore['breakdown']): number =>
   round2(Object.values(breakdown).reduce((sum, part) => sum + part, 0))
 
+function yearsSince(iso: string, now: Date): number {
+  const created = new Date(iso).getTime()
+  return Number.isFinite(created) ? Math.max(0, (now.getTime() - created) / MS_PER_YEAR) : 0
+}
+
 function demandOf(issue: IssueRecord, now: Date): Demand {
   return {
     plusOne: issue.reactionsPlusOne,
     otherReactions: Math.max(0, issue.reactionsTotal - issue.reactionsPlusOne),
     comments: issue.comments,
-    yearsOpen: Math.max(0, (now.getTime() - new Date(issue.createdAt).getTime()) / MS_PER_YEAR),
+    yearsOpen: yearsSince(issue.createdAt, now),
     declined: isDeclined(issue.labels),
   }
 }
@@ -162,4 +167,40 @@ export function rankClusters(
     .sort((a, b) => b.score - a.score || b.totals.issues - a.totals.issues || a.label.localeCompare(b.label))
 
   return scored.map((cluster, index) => ({ rank: index + 1, ...cluster }))
+}
+
+export interface SanitizedClusters {
+  clusters: Cluster[]
+  unmatchedUrls: string[]
+  duplicateUrls: string[]
+}
+
+/**
+ * Validates agent-written clusters: drops malformed entries, de-duplicates URLs,
+ * keeps each URL in its first cluster only (so no issue is counted twice) and
+ * reports URLs that match no fetched issue.
+ */
+export function sanitizeClusters(raw: unknown, knownUrls: ReadonlySet<string>): SanitizedClusters {
+  const entries = Array.isArray(raw) ? raw : []
+  const assigned = new Set<string>()
+  const unmatchedUrls: string[] = []
+  const duplicateUrls: string[] = []
+  const clusters: Cluster[] = []
+
+  for (const entry of entries) {
+    if (typeof entry !== 'object' || entry === null) continue
+    const record = entry as Record<string, unknown>
+    if (typeof record.id !== 'string' || typeof record.label !== 'string' || !Array.isArray(record.issueUrls)) continue
+    const urls: string[] = []
+    for (const url of new Set(record.issueUrls.filter((value): value is string => typeof value === 'string'))) {
+      if (!knownUrls.has(url)) unmatchedUrls.push(url)
+      else if (assigned.has(url)) duplicateUrls.push(url)
+      else {
+        assigned.add(url)
+        urls.push(url)
+      }
+    }
+    if (urls.length > 0) clusters.push({ id: record.id, label: record.label, issueUrls: urls })
+  }
+  return { clusters, unmatchedUrls, duplicateUrls }
 }
