@@ -1,4 +1,15 @@
-# buildnext: Claude Code skills that tell you what to build next from GitHub feature requests
+<h1 align="center">
+  <img src="assets/icon.svg" alt="" width="64" height="64" align="absmiddle">
+  buildnext
+</h1>
+
+<p align="center">
+  <a href="https://github.com/d4r3topk/buildnext/actions/workflows/ci.yml"><img src="https://github.com/d4r3topk/buildnext/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
+  <a href="https://github.com/d4r3topk/buildnext/releases/latest"><img src="https://img.shields.io/github/v/release/d4r3topk/buildnext?sort=semver&label=release" alt="Latest release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/d4r3topk/buildnext" alt="MIT license"></a>
+</p>
+
+<p align="center"><strong>Claude Code skills that tell you what to build next from GitHub feature requests.</strong></p>
 
 buildnext is an open-source Claude Code plugin with three Agent Skills (also usable in Codex, Cursor and other Agent Skills tools). It finds unmet feature requests in GitHub issues and discussions, scores project ideas on a rubric you can read and change, and tells you what to build next, or that nothing is worth building yet.
 
