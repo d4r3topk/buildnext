@@ -10,6 +10,7 @@ Real output of `/buildnext "MCP servers"` on 2026-12-13 for a backend developer 
 - **Solution:** A pytest plugin with OpenAPI fixture specs: OpenAPI spec → per-operation pass/fail report for the MCP tools FastMCP generates from it.
 - **Bundle with:** Reusable stateful test scenarios ([fastmcp#6154](https://github.com/PrefectHQ/fastmcp/discussions/6154)) and test docs ([fastmcp#3091](https://github.com/PrefectHQ/fastmcp/issues/3091)), then other generators ([fastapi_mcp](https://github.com/tadata-org/fastapi_mcp), 12,036 stars; [openapi-mcp-generator](https://github.com/harsha-iiiv/openapi-mcp-generator), 651 stars): same fixtures, same test runner.
 - **Why it wins:** Today's testing tools check a running server, not spec-to-tool fidelity: [MCP Inspector](https://github.com/modelcontextprotocol/inspector) (11,478 stars), [mcp-attest](https://github.com/Balanov/mcp-attest) (13 stars, authorization), [mcplint](https://github.com/quanticsoul4772/mcplint) (5 stars). Google suggests "openapi to mcp converter" and "how to test mcp server tools"; a web search for "how to test mcp server" returns guides ([Microsoft](https://learn.microsoft.com/en-sg/windows/ai/mcp/servers/test-mcp-server), [Stainless](https://www.stainless.com/mcp/how-to-test-mcp-servers)), not a fidelity tool.
+- **Why now:** The 3 open FastMCP threads were opened from 2026-09-30 to 2026-11-19; monthly PyPI downloads of [`fastmcp`](https://pypi.org/project/fastmcp/) went from 58,638,617 (2026-06) to 85,289,570 (2026-11) (run file `signals.json`).
 - **Decision:** Validate first. Gap and fit are there; demand is 4 open 👍.
 - **What would change the verdict:** FastMCP maintainers agreeing to run the fixtures in their continuous integration, or 30 👍 across open OpenAPI-conversion issues in 2 or more generators. Cheapest test: post 5 failing fixtures in a [PrefectHQ/fastmcp](https://github.com/PrefectHQ/fastmcp/discussions) discussion and count replies and 👍 after 14 days.
 
@@ -18,6 +19,7 @@ Real output of `/buildnext "MCP servers"` on 2026-12-13 for a backend developer 
 - **Solution:** A TypeScript library for MCP database servers: caller's OpenID Connect (OIDC) JSON Web Token (JWT) → `SET LOCAL ROLE` per transaction → Postgres RLS filters the rows.
 - **Bundle with:** Tool lists filtered by the caller's role ([mcp-toolbox#2317](https://github.com/googleapis/mcp-toolbox/issues/2317)) and passwordless database auth ([mcp-toolbox#3571](https://github.com/googleapis/mcp-toolbox/issues/3571), [mcp-toolbox#4087](https://github.com/googleapis/mcp-toolbox/issues/4087)): same identity layer.
 - **Why it wins:** [pgEdge's MCP server](https://docs.pgedge.com/pgedge-postgres-mcp-server/v1-0-0/advanced/row-level-security/) (253 stars) and [pgwarden](https://github.com/B0yko/pgwarden) (52 stars) map users to roles only inside their own servers; MCP Toolbox has [authenticated parameters](https://googleapis.github.io/genai-toolbox/resources/authservices) and an open ask to filter tools by token scopes ([mcp-toolbox#4725](https://github.com/googleapis/mcp-toolbox/issues/4725)). Google suggests only "mcp server row level security".
+- **Why now:** The two lead asks were opened on 2026-03-12 ([mcp-toolbox#2721](https://github.com/googleapis/mcp-toolbox/issues/2721)) and 2026-06-18 ([mcp-context-forge#5306](https://github.com/IBM/mcp-context-forge/issues/5306)); monthly npm downloads of [`@modelcontextprotocol/sdk`](https://www.npmjs.com/package/@modelcontextprotocol/sdk) went from 21,605,761 (2025-07) to 378,566,920 (2026-11) (run file `signals.json`).
 - **Decision:** Park. No host server's users ask for it.
 - **What would change the verdict:** An open ask with 10 👍 or more in DBHub or Postgres MCP Pro for per-user roles, or a maintainer of either saying they would merge the middleware.
 
@@ -32,7 +34,9 @@ Real output of `/buildnext "MCP servers"` on 2026-12-13 for a backend developer 
 | Tool allowlist proxy | Org admins → one allowlist enforced across servers | 45.0 | REJECT (G1: [GitHub MCP allowlist enforcement](https://docs.github.com/en/enterprise-cloud@latest/copilot/reference/mcp-allowlist-enforcement), [Docker profiles](https://docs.docker.com/reference/cli/docker/mcp/profile/tools/)) | [github-mcp-server#1048](https://github.com/github/github-mcp-server/issues/1048), [mcp-toolbox#4605](https://github.com/googleapis/mcp-toolbox/issues/4605) |
 | Per-user token vault for MCP gateways | ContextForge operators → per-user downstream tokens | 39.2 | REJECT (G1: [Auth0 Token Vault](https://auth0.com/features/token-vault)) | [mcp-context-forge#4006](https://github.com/IBM/mcp-context-forge/issues/4006), [mcp-context-forge#5043](https://github.com/IBM/mcp-context-forge/issues/5043) |
 
-Per-idea gate and score tables are in the run's `buildnext-reports/ideas-2026-12-13.md`. More than half of each idea's dimensions are inferred, so no idea could exceed VALIDATE.
+Gates, from the [idea-score rubric](../skills/idea-score/rubric.md): **G1 platform-native** (a major AI lab, cloud provider or the host platform ships it, or plausibly will within 18 months); **G3 solved** (a healthy open-source project already does the same job for the same user).
+
+The inference cap (verdict at most VALIDATE when more than half of the evidence dimensions are inferred) did not apply to any idea; every total is below 75 on its own. Per-idea gate and score tables stayed in the local run and are not in this repo.
 </details>
 
 <details><summary>Revision log</summary>
@@ -49,5 +53,5 @@ Per-idea gate and score tables are in the run's `buildnext-reports/ideas-2026-12
 
 <details><summary>Evidence</summary>
 
-[Unshipped report](mcp-servers-unshipped.md); run directory `.buildnext/runs/2026-12-13-mcp-servers`; score inputs `.buildnext/runs/score-<slug>.json` and search runs `.buildnext/runs/score-<slug>/`.
+[Unshipped report](mcp-servers-unshipped.md); run directory `.buildnext/runs/2026-12-13-mcp-servers`; score inputs `.buildnext/runs/score-<slug>.json` and search runs `.buildnext/runs/score-<slug>/`. This run predates the current score-file naming (`.buildnext/runs/<YYYY-MM-DD>-<slug>/score-<idea-slug>-r<round>.json`); totals were re-checked with the current `score.ts` and match.
 </details>
