@@ -16,7 +16,7 @@ Builders pick projects from hunches, trending lists, or star counts. The evidenc
 - [x] `idea-score` v0.1: score an idea with default gates + weighted rubric; every dimension shows evidence or is tagged inferred; user rubric merged automatically when present.
 - [x] `buildnext` v0.1: domain + background → 5–8 grounded ideas → score → up to 3 revision rounds (min 2 when below bar) → best 2 + strategy, or a clear "don't build yet".
 - [x] One install command; zero post-install steps.
-- [ ] Launch with 3 real example reports in `examples/` (2 of 3 at v0.1: self-hosted web analytics, MCP servers).
+- [ ] Launch with 3 real example reports in `examples/` (1 of 3 at v0.1: self-hosted web analytics).
 - [ ] Adoption targets after public launch: 150 stars and 3 external issues/PRs in the first 90 days; 1,000 stars in 12 months.
 
 ## Non-Goals
