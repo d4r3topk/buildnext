@@ -20,6 +20,7 @@ Scores ideas against `rubric.md` (in this skill's directory) with evidence, and 
    - Nearest competitors: `gh search repos "<2-3 word product noun>" --sort stars --limit 10 --json fullName,stargazersCount,pushedAt,description` (or the GitHub web search). Note stars and last push.
    - Pain: issues with many 👍 in competitor repos (`gh search issues "<ask>" --sort reactions-+1 --limit 10`), or a recent `unshipped` report if one exists in `buildnext-reports/`.
    - Platform check for G1: official changelogs/docs of the labs, clouds and platforms involved.
+   - Search demand (for Marketability and G3): Google suggestions for the use case via the unshipped CLI (`node <unshipped skill dir>/scripts/cli.ts search --run .buildnext/runs/score-<slug> --term "<use case>"`), then a web search on the strongest phrasing to see what ranks today. Real suggestions with only tutorials or workarounds ranking = demand without a product.
    - Star potential: list the use cases and who has each; for each, the stars of the 3 closest comparable repos.
 3. **Gates:** apply G1–G3 and user gates. Any fail → REJECT; still show the dimension scores in parentheses for learning.
 4. **Score** each dimension 0–5 against the anchors, with a one-line reason, `[E]`/`[I]` tag, and the link behind `[E]`.
