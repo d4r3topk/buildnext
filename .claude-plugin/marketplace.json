@@ -1,0 +1,12 @@
+{
+  "name": "buildnext",
+  "owner": { "name": "Trilok Tourani", "url": "https://github.com/d4r3topk" },
+  "metadata": { "description": "Evidence-first idea research skills for builders." },
+  "plugins": [
+    {
+      "name": "buildnext",
+      "source": "./",
+      "description": "unshipped (rank unmet GitHub asks), idea-score (transparent 0-100 rubric) and buildnext (best 2 ideas with a build plan, or an honest not-yet)."
+    }
+  ]
+}
