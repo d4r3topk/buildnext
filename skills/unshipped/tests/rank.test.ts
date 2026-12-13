@@ -46,11 +46,11 @@ test('ranks a cross-repo cluster above a larger single-repo issue', () => {
     issue({ repo: 'a/one', number: 1, url: 'u1', reactionsPlusOne: 10, reactionsTotal: 10 }),
     issue({ repo: 'b/two', number: 2, url: 'u2', reactionsPlusOne: 10, reactionsTotal: 10 }),
   ]
-  const loner = issue({ repo: 'a/one', number: 3, url: 'u3', title: 'Dark mode', reactionsPlusOne: 60, reactionsTotal: 60 })
+  const loner = issue({ repo: 'a/one', number: 3, url: 'u3', title: 'Dark mode', reactionsPlusOne: 25, reactionsTotal: 25 })
   const ranked = rankClusters([...shared, loner], [{ id: 'sso', label: 'SSO login', issueUrls: ['u1', 'u2'] }], NOW)
   assert.equal(ranked[0]?.id, 'sso')
   assert.equal(ranked[0]?.distinctRepos, 2)
-  assert.equal(ranked[0]?.crossRepoMultiplier, 1.5)
+  assert.equal(ranked[0]?.crossRepoMultiplier, 1.25)
   assert.equal(ranked[1]?.label, 'Dark mode')
   assert.deepEqual(ranked.map((cluster) => cluster.rank), [1, 2])
 })
@@ -66,4 +66,18 @@ test('gives the same order on repeated runs', () => {
   const first = rankClusters(issues, [], NOW).map((cluster) => cluster.label)
   const second = rankClusters([...issues].reverse(), [], NOW).map((cluster) => cluster.label)
   assert.deepEqual(first, second)
+})
+
+test('does not let many small issues outrank one heavily upvoted ask', () => {
+  const small = [1, 2, 3, 4, 5].map((n) => issue({ number: n, url: `s${n}`, reactionsPlusOne: 2, reactionsTotal: 2 }))
+  const big = issue({ number: 9, url: 'b', title: 'Big ask', reactionsPlusOne: 40, reactionsTotal: 40 })
+  const ranked = rankClusters([...small, big], [{ id: 'small', label: 'Small asks', issueUrls: small.map((entry) => entry.url) }], NOW)
+  assert.equal(ranked[0]?.label, 'Big ask')
+})
+
+test('applies the declined penalty to a cluster only when every member was declined', () => {
+  const declined = issue({ url: 'd1', labels: ['wontfix'], reactionsPlusOne: 5, reactionsTotal: 5 })
+  const open = issue({ url: 'd2', number: 2, reactionsPlusOne: 5, reactionsTotal: 5 })
+  const ranked = rankClusters([declined, open], [{ id: 'mixed', label: 'Mixed', issueUrls: ['d1', 'd2'] }], NOW)
+  assert.equal(ranked[0]?.breakdown.declinedPenalty, 0)
 })
