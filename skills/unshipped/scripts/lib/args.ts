@@ -5,29 +5,40 @@ export interface ParsedArgs {
 }
 
 /**
- * Parses `cmd --key value --key value2 --flag` into a command, repeatable
- * string flags and boolean switches. A flag followed by another flag (or
- * nothing) is treated as a boolean.
+ * Parses `cmd --key value --key=value --switch`. Keys in `booleanKeys` never
+ * take a value; every other key requires one. Repeated keys collect values.
  */
-export function parseArgs(argv: readonly string[]): ParsedArgs {
-  const [command, ...rest] = argv
+export function parseArgs(argv: readonly string[], booleanKeys: ReadonlySet<string> = new Set()): ParsedArgs {
+  const [first, ...rest] = argv
+  const command = first?.startsWith('--') ? undefined : first
+  const tokens = command === undefined ? argv : rest
   const flags = new Map<string, string[]>()
   const booleans = new Set<string>()
 
-  for (let index = 0; index < rest.length; index += 1) {
-    const token = rest[index]
-    if (token === undefined || !token.startsWith('--')) continue
-    const key = token.slice(2)
-    const next = rest[index + 1]
-    if (next === undefined || next.startsWith('--')) {
+  for (let index = 0; index < tokens.length; index += 1) {
+    const token = tokens[index]
+    if (token === undefined) continue
+    if (!token.startsWith('--')) throw new Error(`Unexpected argument "${token}"`)
+    const [key = '', inlineValue] = token.slice(2).split(/=(.*)/s)
+    if (booleanKeys.has(key)) {
       booleans.add(key)
       continue
     }
-    flags.set(key, [...(flags.get(key) ?? []), next])
-    index += 1
+    const value = inlineValue ?? tokens[index + 1]
+    if (value === undefined || (inlineValue === undefined && value.startsWith('--'))) {
+      throw new Error(`--${key} needs a value`)
+    }
+    if (inlineValue === undefined) index += 1
+    flags.set(key, [...(flags.get(key) ?? []), value])
   }
 
-  return { command: command?.startsWith('--') ? undefined : command, flags, booleans }
+  return { command, flags, booleans }
+}
+
+/** Throws on any flag not in `allowed`, so typos fail loudly instead of being ignored. */
+export function assertKnownFlags(args: ParsedArgs, allowed: ReadonlySet<string>): void {
+  const unknown = [...args.flags.keys(), ...args.booleans].filter((key) => !allowed.has(key))
+  if (unknown.length > 0) throw new Error(`Unknown flag(s): ${unknown.map((key) => `--${key}`).join(', ')}`)
 }
 
 export function getString(args: ParsedArgs, key: string, fallback: string): string {

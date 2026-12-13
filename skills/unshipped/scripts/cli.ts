@@ -3,7 +3,7 @@
 // All judgment (classification, clustering, summaries) happens in SKILL.md.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, relative, resolve, isAbsolute } from 'node:path'
-import { assertRepoName, getList, getNumber, getString, parseArgs, type ParsedArgs } from './lib/args.ts'
+import { assertKnownFlags, assertRepoName, getList, getNumber, getString, parseArgs, type ParsedArgs } from './lib/args.ts'
 import { githubHeaders, resolveGithubToken, type FetchOptions } from './lib/http.ts'
 import { rankClusters, sanitizeClusters, type IssueRecord } from './lib/rank.ts'
 import {
@@ -201,12 +201,25 @@ function runRank(args: ParsedArgs, runDir: string): void {
   }
 }
 
+const BOOLEAN_FLAGS = new Set(['help', 'refresh', 'history', 'include-closed', 'no-discussions'])
+const COMMON_FLAGS = ['run', 'refresh', 'help']
+const COMMAND_FLAGS: Readonly<Record<string, readonly string[]>> = {
+  repos: ['query', 'repo', 'limit', 'min-stars', 'history'],
+  issues: ['per-repo', 'include-closed', 'no-discussions'],
+  signals: ['term', 'years', 'npm', 'pypi'],
+  search: ['term'],
+  rank: ['clusters', 'exclude'],
+}
+
 async function main(): Promise<void> {
-  const args = parseArgs(process.argv.slice(2))
+  const args = parseArgs(process.argv.slice(2), BOOLEAN_FLAGS)
   if (!args.command || args.booleans.has('help')) {
     process.stdout.write(`${USAGE}\n`)
     return
   }
+  const commandFlags = COMMAND_FLAGS[args.command]
+  if (!commandFlags) throw new Error(`Unknown command "${args.command}".\n\n${USAGE}`)
+  assertKnownFlags(args, new Set([...COMMON_FLAGS, ...commandFlags]))
   const runDir = insideCwd(getString(args, 'run', '.buildnext/runs/latest'))
   mkdirSync(runDir, { recursive: true })
 
