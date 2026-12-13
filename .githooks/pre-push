@@ -1,0 +1,14 @@
+#!/bin/sh
+# Blocks a push when tracked files contain any term from a private denylist.
+# The list lives outside the repo: ~/.config/buildnext/denylist.txt (one term per line, # for comments).
+# Enable once per clone: git config core.hooksPath .githooks
+list="${BUILDNEXT_DENYLIST:-$HOME/.config/buildnext/denylist.txt}"
+[ -f "$list" ] || exit 0
+terms=$(grep -v '^[[:space:]]*#' "$list" | grep -v '^[[:space:]]*$')
+[ -n "$terms" ] || exit 0
+hits=$(echo "$terms" | git grep -n -i -F -f - -- . ':!package-lock.json' || true)
+if [ -n "$hits" ]; then
+  echo "pre-push: private terms found in tracked files:" >&2
+  echo "$hits" >&2
+  exit 1
+fi
