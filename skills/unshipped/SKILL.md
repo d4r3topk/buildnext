@@ -17,18 +17,18 @@ Scripts in `scripts/` do only outside-data fetching and the ranking math. You do
 
 ## Procedure
 
-Use one run directory per request: `RUN=.buildnext/runs/<YYYY-MM-DD>-<slug>`.
+Use one run directory per request: `RUN=.buildnext/runs/<YYYY-MM-DD>-<slug>`. Reports go to `buildnext-reports/<YYYY-MM-DD>-unshipped-<slug>.md`.
 
 1. **Classify the seed** (skip if given repos only). From the seed repo's README/topics, or the description: domain, subdomain, form (library, CLI, service, app, skill), language, audience. One short block.
 2. **Expand into searches.** Write 2–4 GitHub search queries (product nouns, 2–3 words, plus `topic:` where a clear topic exists). Avoid long sentences; they return junk.
-3. **Fetch repos:** `cli.ts repos --run $RUN --query "<q1>" --query "<q2>" [--repo owner/name ...] --limit 8 --history`. Then drop repos that are off-topic, archived, lists ("awesome-*"), or tutorials. Keep 4–10. If you drop repos, re-run with only `--repo` for the kept set.
+3. **Fetch repos:** `cli.ts repos --run $RUN --query "<q1>" --query "<q2>" [--repo owner/name ...] --limit 8 --history`. Then drop repos that are off-topic, archived, lists ("awesome-*"), or tutorials. Keep 4–10. If you drop repos, re-run with only `--repo` for the kept set. Broad domains ("MCP servers", "AI agents") return mostly off-topic products: when more than half the results are off-topic, add the space's core repos by name with `--repo`. Note in Method any repo with 0 open asks (some track requests elsewhere or only file release issues).
 4. **Fetch issues:** `cli.ts issues --run $RUN --per-repo 40`. This includes open GitHub Discussions (some projects, Plausible for one, take feature requests there; upvotes count as 👍). Items labeled `discussion:<category>` came from Discussions; treat support/Q&A categories as questions.
-5. **Fetch interest signals:** `cli.ts signals --run $RUN --term "<core phrase>" [--npm <pkg>] [--pypi <pkg>]`. Use the space's own exact phrase ("self-hosted web analytics", not "analytics") and the leading package names when they exist. Repo counts are exact-phrase matches; still treat them as context, and use them as "why now" only when the trend is clear across 3+ years.
+5. **Fetch interest signals:** `cli.ts signals --run $RUN --term "<core phrase>" [--npm <pkg>] [--pypi <pkg>]`. Use the space's own exact phrase ("self-hosted web analytics", not "analytics") and the leading package names when they exist. For acronyms and young terms, prefer the full phrase ("model context protocol") and ignore years before the term existed; an acronym can match unrelated older repos. Repo counts are exact-phrase matches; still treat them as context, and use them as "why now" only when the trend is clear across 3+ years.
 6. **Check Google demand:** `cli.ts search --run $RUN --term "<core phrase>" [--term "<product> <top ask>"]`. Drop suggestions with unrelated meanings. Then use your web search tool on the 2–3 strongest suggestions and the top asks (for example "umami sso", "self hosted analytics sso") and note what currently ranks: official docs, tutorials, workarounds, or competing products. A top ask with search demand and only workaround or tutorial results is a strong gap. If your browser or search tool can open Google Trends, check the core phrase over 5 years and note the peak year and direction; mark it inferred if the page does not load.
 7. **Judge issues** (read `issues.json`; titles + excerpts only):
-   - Type each: feature request, bug, question, other. Keep feature requests and capability gaps (a bug that is really "X is unsupported" counts).
+   - Type each by its content, not its label or discussion category: feature request, bug, question, other (announcements, promotions, chores, release threads). Keep feature requests and capability gaps, including a question or Q&A post that is really "X is unsupported".
    - **Cluster** the same ask across repos and wordings ("SSO", "SAML login", "OIDC auth" → one ask). Name each cluster as the capability users want, in plain words.
-   - Write `$RUN/clusters.json`: `[{"id":"kebab-id","label":"Plain-language ask","issueUrls":["..."]}]`. Only kept issues; leave bugs/questions out of every cluster and list their URLs in `$RUN/excluded.json` as `{"url":"reason"}`.
+   - Write `$RUN/clusters.json`: `[{"id":"kebab-id","label":"Plain-language ask","issueUrls":["..."]}]` with every kept ask (a single-issue ask is a one-item cluster). Put every other item (bugs, questions, other) in `$RUN/excluded.json` as `{"url":"reason"}`. Every fetched item must land in exactly one of the two files; `rank` reports any it finds in neither.
 8. **Rank:** `cli.ts rank --run $RUN`. It reads `clusters.json` and skips every URL in `excluded.json`, so the ranking only contains real asks.
 9. **Write the report** to `buildnext-reports/<slug>.md` using the template below.
 
@@ -65,7 +65,7 @@ Repo table (stars, created, took off + confidence, last push). Repo creation and
 </details>
 
 <details><summary>Method</summary>
-Queries, repos kept/dropped, items fetched/excluded, run directory. Scores are reproducible from ranked.json.
+Seed classification (domain, subdomain, form, audience). Queries, repos kept/dropped, items fetched/excluded, run directory. Scores are reproducible from ranked.json.
 </details>
 ```
 
@@ -87,4 +87,4 @@ Apply to everything this skill writes: ideas, reports, chat replies and progress
 - If a step fails (rate limit, 404), say so in Method and continue with what you have.
 - Use `--refresh` only when the user wants fresh data; the 24h cache keeps reruns cheap.
 - For a repeatable run (same clusters next time), keep `clusters.json` and pass `--clusters <file>` to `rank`. Otherwise judge fresh each run.
-- If no profile file exists, end the report with one line: `Tip: add your background and focus in ~/.config/buildnext/profile.md to tailor the opportunities to you.` Do not stop to ask.
+- If there is no profile file and the user gave no background, end the report with one line: `Tip: add your background and focus in ~/.config/buildnext/profile.md to tailor the opportunities to you.` Do not stop to ask. When another skill (buildnext) runs this procedure, skip the tip.
