@@ -38,4 +38,6 @@ Profile `weights` use the keys above (and may add new ones such as `monetization
 
 ## Evidence tags
 
-Tag each dimension `[E]` (fetched evidence: repo stats, issue counts, docs) or `[I]` (inferred). Search snippets and pages that failed to load count as `[I]`. If more than half the dimensions are `[I]`, the verdict cannot exceed VALIDATE.
+Tag each dimension `E` (fetched evidence: repo stats, issue counts, docs pages, data the unshipped CLI fetched, including Google suggestions) or `I` (inferred). Web-search snippets you did not open, and pages that failed to load, count as `I`.
+
+Evidence dimensions: star potential, pain, gap, marketability, and any profile-added dimension. Judgment dimensions (buildability, scope, self-use, compounding, defensibility) are judged from the idea's definition and the builder's plan; tag them for the reader, but they never trigger the cap. If more than half of the evidence dimensions are `I`, the verdict cannot exceed VALIDATE.

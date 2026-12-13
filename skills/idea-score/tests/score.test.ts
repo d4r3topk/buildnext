@@ -29,10 +29,22 @@ test('gives BUILD at 4/5 everywhere and PARK at 2/5', () => {
   assert.equal(computeScore({ dimensions: all(2), backgroundKnown: true }).verdict, 'PARK')
 })
 
-test('caps at VALIDATE when most scores are inferred', () => {
+test('caps at VALIDATE when most evidence dimensions are inferred', () => {
   const result = computeScore({ dimensions: all(5, 'I'), backgroundKnown: true })
   assert.equal(result.verdict, 'VALIDATE')
   assert.equal(result.cappedByInference, true)
+})
+
+test('ignores judgment dimensions when applying the inference cap', () => {
+  const dimensions = {
+    ...all(4, 'I'),
+    star_potential: { score: 4, tag: 'E' as const },
+    pain: { score: 4, tag: 'E' as const },
+    gap: { score: 4, tag: 'E' as const },
+  }
+  const result = computeScore({ dimensions, backgroundKnown: true })
+  assert.equal(result.cappedByInference, false)
+  assert.equal(result.verdict, 'BUILD')
 })
 
 test('rejects on a failed gate and flags borderline totals', () => {

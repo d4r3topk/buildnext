@@ -17,6 +17,14 @@ export const DEFAULT_WEIGHTS: Readonly<Record<string, number>> = {
 }
 
 export const DEFAULT_THRESHOLD = 75
+
+/**
+ * Dimensions judged from the idea's own definition and the builder's plan.
+ * They are never backed by fetched evidence, so they do not count toward the
+ * "mostly inferred" cap. All other dimensions (including profile-added ones)
+ * should be backed by fetched data.
+ */
+export const JUDGMENT_DIMENSIONS: ReadonlySet<string> = new Set(['buildability', 'scope', 'self_use', 'compounding', 'defensibility'])
 const VALIDATE_FLOOR = 60
 const BORDERLINE_MARGIN = 1
 
@@ -71,8 +79,9 @@ export function computeScore(input: ScoreInput): ScoreResult {
   }
   const total = round1(Object.values(points).reduce((sum, value) => sum + value, 0))
   const threshold = input.threshold ?? DEFAULT_THRESHOLD
-  const inferred = Object.keys(weightsUsed).filter((key) => input.dimensions[key]?.tag === 'I').length
-  const cappedByInference = inferred > Object.keys(weightsUsed).length / 2
+  const evidenceKeys = Object.keys(weightsUsed).filter((key) => !JUDGMENT_DIMENSIONS.has(key))
+  const inferred = evidenceKeys.filter((key) => input.dimensions[key]?.tag === 'I').length
+  const cappedByInference = inferred > evidenceKeys.length / 2
 
   let verdict: ScoreResult['verdict'] = total >= threshold ? 'BUILD' : total >= VALIDATE_FLOOR ? 'VALIDATE' : 'PARK'
   if (verdict === 'BUILD' && cappedByInference) verdict = 'VALIDATE'
