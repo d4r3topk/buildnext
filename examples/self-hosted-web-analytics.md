@@ -2,17 +2,17 @@
 
 Real output of `/unshipped "self-hosted web analytics"`, unedited apart from trimming the collapsed sections. Scope: 5 repos (Umami, Plausible, OpenPanel, Shynet, Talivia), 92 open issues and discussions, 38 excluded as bugs, questions or release threads.
 
-**Bottom line:** Self-hosters keep asking for single sign-on and nobody ships it in the open: 177 👍 across 4 of the 5 repos. Today's options are three community sidecars for Umami, a $49 paid proxy, and paid tiers or plugins elsewhere. An open-source auth layer for self-hosted analytics is the opportunity worth acting on.
+**Bottom line:** Self-hosters keep asking for single sign-on and nobody ships it in the open: 177 👍 across 4 of the 5 repos. Today's options are three community sidecars for Umami, a 49 USD paid proxy, and paid tiers or plugins elsewhere. An open-source auth layer for self-hosted analytics is the opportunity worth acting on.
 
 ## Top opportunities
 
 ### 1. Single sign-on for self-hosted analytics
 - **Customer problem:** Teams that self-host analytics for privacy can't plug it into their identity provider (Okta, Authentik, Keycloak, Google Workspace), so every dashboard user is a separate local account. Evidence: 177 👍 across 6 threads in 4 repos, led by [umami#3163](https://github.com/umami-software/umami/issues/3163) (159 👍, open since January 2025) and LDAP/SAML asks in [plausible#635](https://github.com/plausible/analytics/discussions/635) and [plausible#5690](https://github.com/plausible/analytics/discussions/5690).
-- **Today:** Umami has no native OIDC. Users run small community sidecars ([vanutp/umami-sso](https://codeberg.org/vanutp/umami-sso), [nefix/umami-sso](https://codeberg.org/nefix/umami-sso), [RogerSik/umami-sso](https://codeberg.org/RogerSik/umami-sso)) or a [$49 commercial proxy](https://nlplugins.pages.dev/plugins/umami-oidc-auth.html). Plausible [documents SAML SSO](https://plausible.io/docs/sso) tied to enforced 2FA; Matomo sells [SAML as a paid plugin](https://matomo.org/docs/login-saml/) for self-hosters.
-- **Solution:** One open-source auth sidecar that puts OIDC/SAML login in front of self-hosted analytics apps and maps identity-provider users to app accounts (Umami first, then OpenPanel and Shynet).
+- **Today:** Umami has no native OIDC. Users run small community sidecars ([vanutp/umami-sso](https://codeberg.org/vanutp/umami-sso), [nefix/umami-sso](https://codeberg.org/nefix/umami-sso), [RogerSik/umami-sso](https://codeberg.org/RogerSik/umami-sso)) or a [49 USD commercial proxy](https://nlplugins.pages.dev/plugins/umami-oidc-auth.html). Plausible [documents SAML SSO](https://plausible.io/docs/sso) tied to enforced 2FA; Matomo sells [SAML as a paid plugin](https://matomo.org/docs/login-saml/) for self-hosters.
+- **Solution:** One open-source auth sidecar that puts OpenID Connect (OIDC) or SAML login in front of self-hosted analytics apps and maps identity-provider users to app accounts (Umami first, then OpenPanel and Shynet).
 - **Bundle with:** Two-factor auth ([umami#1195](https://github.com/umami-software/umami/discussions/1195), 50 👍) and scoped API tokens: same auth layer, same users.
 - **Why now:** The main ask has been open for almost two years, and new repos for "web analytics" jumped from 1,973 (2024) to 17,965 (2026), so the self-hosted crowd is growing while auth stays a paid or DIY extra.
-- **Decision:** Build. Clear pain, proven willingness to pay ($49 proxy), and no maintained open option.
+- **Decision:** Build. Clear pain, proven willingness to pay (49 USD proxy), and no maintained open option.
 
 ### 2. Data access: custom events, full API and export
 - **Customer problem:** Self-hosters can collect data but can't get it out or query it the way they need: event-level queries, a write/read API, raw exports. Evidence: 44 👍 across 11 threads in 4 repos ([shynet#42](https://github.com/milesmcc/shynet/issues/42), [shynet#34](https://github.com/milesmcc/shynet/issues/34), [umami#3120](https://github.com/umami-software/umami/issues/3120), [umami#1824](https://github.com/umami-software/umami/discussions/1824)).

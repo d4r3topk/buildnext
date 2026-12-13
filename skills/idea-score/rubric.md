@@ -15,15 +15,15 @@ Version 0.1. Users extend or override it in their profile (`extra_gates`, `weigh
 
 | Dimension | Weight | 0 | 3 | 5 |
 |---|---|---|---|---|
-| Star potential | 16 | Likely < 50 stars; one narrow use case, tiny audience | ~500–1k; 2–3 use cases, comparable repos sit in the hundreds to low thousands | 5k+; many use cases, comparable repos have 5k+ |
+| Star potential | 16 | Likely < 50 stars; one narrow use case, tiny audience | ~500–1k; 2–3 use cases, comparable repos sit in the hundreds to low thousands | 5k+; 5+ use cases, comparable repos have 5k+ |
 | Pain evidence | 16 | No observable asks | Repeated asks: tens of 👍 across issues or threads | Hundreds of 👍, asks across several repos, people paying for worse workarounds |
 | Gap vs incumbents | 14 | Strong, active incumbents do it well | Incumbents partial, stale, or awkward | Nothing does it, or only abandoned attempts |
-| Marketability | 12 | Hard to explain, nothing to show | Clear one-liner, a demo exists, some search demand | Instant one-liner, shareable output, proven search terms, timely hook, obvious launch channels |
+| Marketability | 12 | Hard to explain, nothing to show | Clear one-liner, a demo exists, Google suggests the use case | Instant one-liner, shareable output, proven search terms, timely hook, obvious launch channels |
 | Solo buildability | 12 | Months, needs a team or special access | 3–6 weeks for a useful v0.1 | ≤ 2 weeks for a useful v0.1 |
 | Scope tightness | 10 | Platform or "does everything" | One job, fuzzy user or output | One job, named user, concrete input → output |
 | Self-use | 8 | Builder would never use it | Monthly | Weekly or more |
 | Compounding | 7 | Stand-alone | Feeds one other tool or content stream | Feeds several tools, content and reputation |
-| Defensibility | 5 | Clonable in a weekend | Some depth (data, workflow) | Accumulating data, community, or hard-won know-how |
+| Defensibility | 5 | Clonable in a weekend | Own data or a multi-step workflow | Accumulating data, community, or hard-won know-how |
 
 **Score** = Σ (dimension / 5 × weight), rounded to 1 decimal.
 

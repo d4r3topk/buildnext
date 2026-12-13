@@ -28,11 +28,11 @@ Needs Node 22.18 or newer. A GitHub token is optional but recommended: the scrip
 
 From [examples/self-hosted-web-analytics.md](examples/self-hosted-web-analytics.md) (92 issues and discussions across Umami, Plausible, OpenPanel, Shynet and Talivia):
 
-> **Bottom line:** Self-hosters keep asking for single sign-on and nobody ships it in the open: 177 👍 across 4 of the 5 repos. Today's options are three community sidecars for Umami, a $49 paid proxy, and paid tiers or plugins elsewhere.
+> **Bottom line:** Self-hosters keep asking for single sign-on and nobody ships it in the open: 177 👍 across 4 of the 5 repos. Today's options are three community sidecars for Umami, a 49 USD paid proxy, and paid tiers or plugins elsewhere.
 >
 > **1. Single sign-on for self-hosted analytics**
 > - **Customer problem:** teams can't plug self-hosted analytics into their identity provider.
-> - **Solution:** one open-source auth sidecar that puts OIDC/SAML login in front of self-hosted analytics apps.
+> - **Solution:** one open-source auth sidecar that puts OpenID Connect (OIDC) or SAML login in front of self-hosted analytics apps.
 > - **Bundle with:** two-factor auth (50 👍) and scoped API tokens: same auth layer, same users.
 > - **Decision:** Build.
 
@@ -42,7 +42,7 @@ Every number links back to the issue, discussion or API it came from.
 
 ### unshipped: the most requested features nobody has shipped
 1. Classifies a seed repo or description (domain, subdomain, form, audience) and finds comparable repos with GitHub search.
-2. Pulls open issues sorted by 👍 and open GitHub Discussions (many projects take feature requests there).
+2. Pulls open issues sorted by 👍 and open GitHub Discussions (Plausible, for example, takes feature requests in Discussions, not Issues).
 3. Separates real asks from bugs and support questions, and merges the same ask across repos and wordings ("SSO", "SAML login", "OIDC auth").
 4. Ranks asks with a fixed, explainable formula.
 5. Adds context: when the space was built and when each repo took off (from GitHub's weekly star history), Hacker News stories and new repos per year, npm/PyPI downloads, and what people type into Google about it.
@@ -92,7 +92,7 @@ Scripts only fetch outside data (GitHub, Hacker News, npm, PyPI, Google autocomp
 - **Indie developers:** side project ideas for developers that real users already asked for.
 - **Founders:** how to find SaaS ideas and validate them before building.
 - **Open-source maintainers:** prioritize feature requests in your repo and see what competitors' users want.
-- **Agent builders:** AI agent and MCP server ideas grounded in what users of popular frameworks request.
+- **Agent builders:** AI agent and Model Context Protocol (MCP) server ideas grounded in what users of agent frameworks request.
 - **Competitor analysis on GitHub:** point unshipped at competing repos and read the gaps.
 
 ## buildnext vs alternatives
