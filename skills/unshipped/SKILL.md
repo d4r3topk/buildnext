@@ -22,13 +22,13 @@ Use one run directory per request: `RUN=.buildnext/runs/<YYYY-MM-DD>-<slug>`.
 1. **Classify the seed** (skip if given repos only). From the seed repo's README/topics, or the description: domain, subdomain, form (library, CLI, service, app, skill), language, audience. One short block.
 2. **Expand into searches.** Write 2–4 GitHub search queries (product nouns, 2–3 words, plus `topic:` where a clear topic exists). Avoid long sentences; they return junk.
 3. **Fetch repos:** `cli.ts repos --run $RUN --query "<q1>" --query "<q2>" [--repo owner/name ...] --limit 8 --history`. Then drop repos that are off-topic, archived, lists ("awesome-*"), or tutorials. Keep 4–10. If you drop repos, re-run with only `--repo` for the kept set.
-4. **Fetch issues:** `cli.ts issues --run $RUN --per-repo 40`.
+4. **Fetch issues:** `cli.ts issues --run $RUN --per-repo 40`. This includes open GitHub Discussions (many projects take feature requests there; upvotes count as 👍). Items labeled `discussion:<category>` came from Discussions; treat support/Q&A categories as questions.
 5. **Fetch interest signals:** `cli.ts signals --run $RUN --term "<core phrase>" [--npm <pkg>] [--pypi <pkg>]` using the space's core phrase and the leading package names when they exist.
 6. **Judge issues** (read `issues.json`; titles + excerpts only):
    - Type each: feature request, bug, question, other. Keep feature requests and capability gaps (a bug that is really "X is unsupported" counts).
    - **Cluster** the same ask across repos and wordings ("SSO", "SAML login", "OIDC auth" → one ask). Name each cluster as the capability users want, in plain words.
    - Write `$RUN/clusters.json`: `[{"id":"kebab-id","label":"Plain-language ask","issueUrls":["..."]}]`. Only kept issues; leave bugs/questions out of every cluster and list their URLs in `$RUN/excluded.json` as `{"url":"reason"}`.
-7. **Rank:** `cli.ts rank --run $RUN`. Before trusting the result, drop excluded issues: if any singleton in `ranked.json` is an excluded URL, remove it in the report (the math stays as computed).
+7. **Rank:** `cli.ts rank --run $RUN`. It reads `clusters.json` and skips every URL in `excluded.json`, so the ranking only contains real asks.
 8. **Write the report** to `buildnext-reports/<slug>.md` using the template below.
 
 ## Report template
