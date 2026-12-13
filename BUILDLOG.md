@@ -13,4 +13,7 @@ Decisions, releases and adoption numbers, newest first. Dates are absolute.
 - **Decision cards first.** Reports open with at most 3 opportunities (problem, today, solution, bundle, why now, decision); rankings and method are collapsed.
 - **Default rubric scores star potential and marketability, not monetization.** Monetization is one profile line away for those who want it.
 
+- **Arithmetic belongs in scripts.** Review on 2026-12-13 found the agent computing weighted totals and renormalized weights by hand. `score.ts` now does it; the agent only judges 0-5 scores.
+- **Hardening from three reviews (code, security, product vision).** The token is sent only to api.github.com; repo names, paths and numeric flags are validated; error responses are no longer cached; one failing repo no longer aborts a run; agent-written clusters are validated so no issue counts twice; reports and cards were cut to what a reader needs to decide.
+
 **Numbers at launch:** 0 stars, 0 installs.
