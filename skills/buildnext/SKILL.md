@@ -15,50 +15,55 @@ Domain (+ builder background) → the 2 best ideas worth building, with strategy
 
 ## Procedure
 
-1. **Research:** run the `unshipped` procedure in seed mode on the domain. Read its report, `ranked.json`, `repos.json`, `signals.json`.
+1. **Research:** run the `unshipped` procedure in seed mode on the domain. Read its report, `ranked.json`, `repos.json`, `signals.json`, `search.json`.
 2. **Generate 5–8 ideas.** Each idea must:
-   - target a specific niche user (not "developers"),
+   - name its user down to a role and tool ("Umami self-hosters on Keycloak"), not "developers",
    - be built on ≥ 2 ranked asks (cite issue links),
-   - state "why now" from signals (rising repo creation, HN interest, a platform change, an ask open for years),
-   - show search demand: run the unshipped `search` command on the idea's use case and web-search the best phrasing; record what people type and what ranks today,
+   - state "why now" from the run's signals (an ask open since a given date, a platform change, the space's own repo or story counts rising),
+   - show search demand: the unshipped `search` command on the idea's use case, plus a web search on the strongest phrasing (what people type, what ranks today),
    - be one job, `input → output`, buildable solo to a useful v0.1 in ≤ 4 weeks,
-   - fit the builder's background where possible.
+   - fit the builder's background where possible,
    - name its bundle: adjacent asks that share the same users, setup or code path and can ship later from the same core (e.g. SSO now, 2FA and scoped API tokens next).
    Prefer ideas that complement the space (plugins, adapters, sidecars, focused tools) over clones of the leaders. Start with one sharp core; the bundle is the growth path, not v0.1 scope.
-3. **Score** all ideas with the `idea-score` procedure (profile merged).
-4. **Revise** if fewer than 2 ideas reach the threshold. Each round: for the best 3 ideas, attack their weakest weighted dimensions: narrow the user, swap in stronger asks, cut scope, sharpen differentiation, find a better launch hook. Rescore. Run at least 2 rounds, at most 3. Log what changed and the score delta per idea. Do not add complexity to raise a score; simpler and sharper wins.
+3. **Score** every idea with the `idea-score` procedure (profile merged; totals from its `score.ts`). Gather each idea's evidence once.
+4. **Revise** when fewer than 2 ideas reach the threshold. Each round, for the best 3 ideas, change what pulls the weakest weighted dimensions down: narrow the user, swap in stronger asks, cut scope, sharpen the difference from today's options, find a better launch hook. Reuse gathered evidence; fetch only for asks swapped in. Rescore. At least 2 rounds, at most 3. Log each change and its score delta. Never add complexity to raise a score.
 5. **Decide.**
-   - ≥ 2 ideas at threshold → output the best 2 with strategy.
-   - Otherwise → "Don't build yet", the best 2 anyway, and for each the specific evidence that would lift it over the bar.
+   - 2 ideas at threshold → "Build <idea 1> first", both cards with plans.
+   - 1 idea at threshold → "Build <idea>"; the second card shows what would change its verdict.
+   - 0 → "Don't build yet"; both cards show what would change the verdict.
 
 ## Output
 
-Decision first; keep the main body to what is needed to choose. Save to `buildnext-reports/buildnext-<domain-slug>-<date>.md`:
+Decision first. A reader should choose in two minutes; plans and evidence are folded. Save to `buildnext-reports/buildnext-<domain-slug>-<date>.md`:
 
 ```markdown
 # buildnext: <domain> (<date>)
 
-**Verdict:** Build <idea 1> first. / Don't build yet: <why, in one line>.
+**Verdict:** Build <idea 1> first. | Don't build yet: <reason in one line>.
+**The space:** <built mostly in YYYY–YYYY>, <took off in YYYY>, <search demand: what people type>.
 
-## 1. <Idea name>: <score>/100 <VERDICT>
-- **Customer problem:** <niche user + what blocks them>. Evidence: <👍, repos, links>.
+## 1. <Idea name>: <total>/100 <VERDICT>
+- **Customer problem:** <user (role + tool) + what blocks them>. Evidence: <👍, repos, links>.
 - **Solution:** <one line: form + input → output>.
-- **Bundle with:** <adjacent asks it can absorb later, and why they belong together>.
-- **Why it wins:** <gap vs today's options + search demand, one line each>.
-- **Plan:** v0.1 does <X>, not <Y>. Steps: 1. … 2. … 3. … (≤ 5, ordered, no calendar).
-- **Launch:** <where, with what artifact; issues/threads to answer>.
-- **Success at 30 / 90 days:** <stars, installs, external issues>.
+- **Bundle with:** <adjacent asks it absorbs later, and why they belong together>.
+- **Why it wins:** <gap vs today's options, with links>; <search demand>.
+- **Decision:** <one line>.
+
+<details><summary>Plan, launch and risk</summary>
+
+- **v0.1:** does <X>, not <Y>. Steps: 1. … 2. … 3. … (≤ 5, ordered, no calendar).
+- **Launch:** <where, with what artifact; issues and threads to answer>.
+- **Success at 30 and 90 days:** <stars, installs, external issues>.
 - **Biggest risk → cheapest test:** <one line>.
+</details>
 
-## 2. <Idea name>: <score>/100 <VERDICT>
-(same card)
+## 2. <Idea name>: <total>/100 <VERDICT>
+(same card; if it did not pass, replace the plan with **What would change the verdict:** <specific evidence to get>)
 
-<details><summary>All ideas and scores</summary>table: idea, user → output, score, verdict, key asks</details>
-<details><summary>Revision log</summary>round, idea, change, score before → after</details>
+<details><summary>All ideas and scores</summary>table: idea, user → output, total, verdict, key asks</details>
+<details><summary>Revision log</summary>round, idea, change, total before → after</details>
 <details><summary>Evidence</summary>link to the unshipped report and run directory</details>
 ```
-
-If the verdict is "don't build yet", each card replaces Plan/Launch/Success with **What would change the verdict:** the specific evidence to go get.
 
 ## Writing rules
 
