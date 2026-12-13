@@ -10,5 +10,7 @@
 
 ## Docs
 - [README](https://github.com/d4r3topk/buildnext/blob/main/README.md): install, quick start, scoring formula, comparison, FAQ
-- [Example report](https://github.com/d4r3topk/buildnext/blob/main/examples/self-hosted-web-analytics.md): self-hosted web analytics
+- [Example: self-hosted web analytics](https://github.com/d4r3topk/buildnext/blob/main/examples/self-hosted-web-analytics.md)
+- [Example: MCP servers, unshipped](https://github.com/d4r3topk/buildnext/blob/main/examples/mcp-servers-unshipped.md)
+- [Example: MCP servers, buildnext](https://github.com/d4r3topk/buildnext/blob/main/examples/mcp-servers-buildnext.md)
 - [Profile template](https://github.com/d4r3topk/buildnext/blob/main/profile.example.md)
