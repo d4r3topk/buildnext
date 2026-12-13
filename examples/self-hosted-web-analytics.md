@@ -19,7 +19,7 @@ Real output of `/unshipped self-hosted web analytics` on 2026-12-13 with default
 - **Today:** Each project has its own partial API; the open asks above list the missing parts.
 - **Solution:** A connector that copies events from self-hosted analytics into DuckDB or Parquet files for SQL queries.
 - **Bundle with:** Import and migration of historical data: 46 👍 across 2 repos ([umami#1085](https://github.com/umami-software/umami/discussions/1085), 38 👍). The same data pipe, run in both directions.
-- **Why now:** The ask spans 4 repos, but no single thread passes 12 👍.
+- **Why now:** The asks were opened from 2020-05-17 ([shynet#34](https://github.com/milesmcc/shynet/issues/34)) to 2024-12-18 ([umami#3120](https://github.com/umami-software/umami/issues/3120)) and were all still open on 2026-12-13.
 - **Decision:** Watch. Revisit when one thread passes 25 👍.
 
 ### 3. Import and migrate historical data
@@ -27,7 +27,7 @@ Real output of `/unshipped self-hosted web analytics` on 2026-12-13 with default
 - **Today:** No common migration path between self-hosted tools appears in the threads above; [umami#3708](https://github.com/umami-software/umami/discussions/3708) asks for one even between Umami's own databases.
 - **Solution:** A migration CLI that converts exports between self-hosted analytics tools.
 - **Bundle with:** Exports from opportunity 2.
-- **Why now:** 46 👍 on the asks, led by one thread with 38 👍.
+- **Why now:** [umami#3708](https://github.com/umami-software/umami/discussions/3708), opened 2025-11-08, asks for migration between Umami's own databases; the lead ask has been open since 2022-03-20.
 - **Decision:** Skip as a standalone; fold into opportunity 2.
 
 ## Ranked asks
@@ -75,5 +75,5 @@ Google suggests "self hosted analytics github", "best self hosted web analytics"
 
 <details><summary>Method</summary>
 
-Repos: the 5 largest self-hosted web analytics projects on GitHub by stars. Fetched 40 open issues per repo sorted by 👍, plus up to 40 open GitHub Discussions per repo (upvotes count as 👍): 224 items. Excluded 150 bugs, support questions, release threads and show-and-tell posts. Ranked 74 items: 21 clusters plus single asks. Plausible takes feature requests in Discussions, so its issues carry few reactions. Data cached for 24 hours; scores are reproducible from `ranked.json`.
+Repos: the 5 largest self-hosted web analytics projects on GitHub by stars (repo query "self-hosted web analytics", at least 1,000 stars). Search terms: "self hosted analytics", "umami sso". Fetched 40 open issues per repo sorted by 👍, plus up to 40 open GitHub Discussions per repo (upvotes count as 👍): 224 items. Excluded 150 bugs, support questions, release threads and show-and-tell posts. Ranked 74 items: 21 clusters plus single asks. Plausible takes feature requests in Discussions, so its issues carry few reactions. Data cached for 24 hours; scores are reproducible from `ranked.json`. This was a pre-release run in a scratch run directory, before the dated `.buildnext/runs/<YYYY-MM-DD>-<slug>` layout; its run files are not in this repo.
 </details>
