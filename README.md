@@ -1,6 +1,6 @@
-# buildnext: what to build next, from real demand
+# buildnext: Claude Code skills that tell you what to build next from GitHub feature requests
 
-buildnext is a set of open-source Agent Skills for Claude Code (also usable in Codex, Cursor and other Agent Skills tools) that finds unmet feature requests in GitHub issues and discussions, scores project ideas on a transparent rubric, and tells you what to build next, or that nothing is worth building yet.
+buildnext is an open-source Claude Code plugin with three Agent Skills (also usable in Codex, Cursor and other Agent Skills tools). It finds unmet feature requests in GitHub issues and discussions, scores project ideas on a rubric you can read and change, and tells you what to build next, or that nothing is worth building yet.
 
 ```bash
 npx skills add d4r3topk/buildnext
@@ -26,14 +26,14 @@ Needs Node 22.18 or newer. A GitHub token is optional but recommended: the scrip
 
 ## Example output
 
-From [examples/self-hosted-web-analytics.md](examples/self-hosted-web-analytics.md) (92 issues and discussions across Umami, Plausible, OpenPanel, Shynet and Talivia):
+From [examples/self-hosted-web-analytics.md](examples/self-hosted-web-analytics.md) (2026-12-13; 224 issues and discussions across Umami, Plausible, OpenPanel, Shynet and Talivia):
 
-> **Bottom line:** Self-hosters keep asking for single sign-on and nobody ships it in the open: 177 👍 across 4 of the 5 repos. Today's options are three community sidecars for Umami, a 49 USD paid proxy, and paid tiers or plugins elsewhere.
+> **Bottom line:** Single Sign-On (SSO) is the top unmet ask: 177 👍 across 6 threads in 4 of the 5 repos, the largest open since 2025-01-07. Umami, OpenPanel and Shynet have no built-in SSO; Umami users run one of 3 community sidecars or a 49 USD proxy.
 >
-> **1. Single sign-on for self-hosted analytics**
-> - **Customer problem:** teams can't plug self-hosted analytics into their identity provider.
-> - **Solution:** one open-source auth sidecar that puts OpenID Connect (OIDC) or SAML login in front of self-hosted analytics apps.
-> - **Bundle with:** two-factor auth (50 👍) and scoped API tokens: same auth layer, same users.
+> **1. Single Sign-On for self-hosted analytics**
+> - **Customer problem:** teams cannot log in to self-hosted analytics through their identity provider.
+> - **Solution:** an open-source auth sidecar that puts OpenID Connect (OIDC) or SAML login in front of self-hosted analytics apps.
+> - **Bundle with:** two-factor authentication (51 👍): same login layer, same users.
 > - **Decision:** Build.
 
 Every number links back to the issue, discussion or API it came from.
@@ -49,7 +49,7 @@ Every number links back to the issue, discussion or API it came from.
 6. Writes a decision-first report: customer problem, what exists today, solution, what to bundle with it, why now, and build / watch / skip.
 
 ### idea-score: a startup and open-source idea validator you can read
-Gates first (already shipped by a major platform? too open-ended? already solved by a healthy project?), then nine weighted dimensions. Every score is tagged as evidence or inference.
+Gates first (already shipped by a major platform? too open-ended? already solved by a healthy project?), then nine weighted dimensions. Every score is tagged as evidence or inference, and a script does the arithmetic.
 
 ### buildnext: from domain to the 2 best ideas
 Runs unshipped on the domain, writes 5–8 niche ideas that each cite at least two real asks and show search demand, scores them, revises the weakest dimensions for at least two rounds when ideas miss the bar, and returns two decision cards with a plan, or an honest "not yet".
@@ -95,17 +95,11 @@ Scripts only fetch outside data (GitHub, Hacker News, npm, PyPI, Google autocomp
 - **Agent builders:** AI agent and Model Context Protocol (MCP) server ideas grounded in what users of agent frameworks request.
 - **Competitor analysis on GitHub:** point unshipped at competing repos and read the gaps.
 
-## buildnext vs alternatives
+## How it differs from the usual options
 
-| | buildnext | Asking a chatbot for ideas | Idea-validator skills | Hosted idea databases | Manual issue search |
-|---|---|---|---|---|---|
-| Grounded in real user requests, with links | ✅ | ❌ | ❌ mostly opinion | ✅ fixed feeds | ✅ |
-| Ranks the same ask across many repos | ✅ | ❌ | ❌ | partial | ❌ |
-| Explains every score | ✅ | ❌ | partial | ❌ | ❌ |
-| When the space took off, search demand | ✅ | ❌ | ❌ | partial | ❌ |
-| Extendable rubric | ✅ | ❌ | rarely | ❌ | ❌ |
-| Can say "don't build yet" | ✅ | ❌ | sometimes | ❌ | ❌ |
-| Open source, runs locally | ✅ | ❌ | ✅ | ❌ | ✅ |
+- **Asking a chatbot for ideas** returns plausible ideas with no evidence. buildnext starts from ranked user asks and links each one.
+- **Idea-validator skills** score the idea you bring, mostly on opinion. idea-score also checks the GitHub issues, competitors and search demand behind the idea, and the arithmetic is done by a script.
+- **Searching issues by hand** (`sort:reactions-+1-desc`) works for one repo. unshipped merges the same ask across many repos and wordings, then ranks them.
 
 ## FAQ
 
@@ -113,7 +107,7 @@ Scripts only fetch outside data (GitHub, Hacker News, npm, PyPI, Google autocomp
 Run `/buildnext <domain>` with a line about your background. It mines unmet requests in that domain and returns the two best ideas with a plan, only if they clear the bar.
 
 ### How do I find SaaS ideas?
-Start where users already ask for something and don't get it. unshipped ranks open GitHub feature requests and discussions by reactions, comments and how many repos ask for the same thing.
+For developer tools and self-hosted software, start where users already ask for something and don't get it. unshipped ranks open GitHub feature requests and discussions by reactions, comments and how many repos ask for the same thing. It does not cover markets without public GitHub projects.
 
 ### Is there a startup idea validator on GitHub?
 Yes: idea-score. It applies pass/fail gates, then a weighted 0–100 rubric with a reason and evidence tag per dimension, and you can add your own criteria.
@@ -128,10 +122,10 @@ Look for long-lived, highly upvoted requests that maintainers haven't shipped, e
 Point unshipped at your repo plus two or three competitors. Asks your users share with theirs rank higher.
 
 ### How is "when it took off" measured?
-From GitHub's weekly star history: the calendar year with the most new stars, with its share of all stars. Spread-out growth is marked low confidence.
+From GitHub's weekly star history: the calendar year with the most new stars, with its share of all stars. When no year holds 30% or more of the stars, it is marked low confidence.
 
 ### Does it check Google search demand?
-Yes. It pulls Google autocomplete suggestions for the space and top asks (no API key) and then looks at what currently ranks. Suggestions show that people search for something, not how many.
+Yes. It pulls Google autocomplete suggestions for the space and top asks (no API key), then looks at what currently ranks, and checks Google Trends when the agent's tools can open it. Suggestions show that people search for something, not how many.
 
 ### Can I add my own scoring criteria?
 Yes. Put extra gates, weights (including monetization) and a threshold in your profile file. Defaults apply when there is none.
@@ -143,7 +137,7 @@ By design. If no idea clears the threshold after the revision rounds, it says so
 The skills use the open Agent Skills format (SKILL.md), so compatible agents can load them. Claude Code is the primary target.
 
 ### Do I need a GitHub token?
-Small runs work without one, but GitHub limits unauthenticated search to 10 requests a minute. With a token the scripts stay well within limits.
+Small runs work without one, but GitHub limits unauthenticated search to 10 requests a minute and GitHub Discussions need a token. With a token, a 5-repo run uses about 30 requests.
 
 ### Is my data sent anywhere?
 No telemetry. The scripts only call the public APIs listed above. Your token is sent only to GitHub. Reports and profiles stay on your machine.
