@@ -9,36 +9,41 @@ Scores ideas against `rubric.md` (in this skill's directory) with evidence, and 
 
 ## Load the rubric
 
-1. Read `rubric.md`.
-2. Look for a profile at `./.buildnext/profile.md`, then `~/.config/buildnext/profile.md`. Its YAML frontmatter may set `extra_gates` (list), `weights` (map: dimension → weight; may add new dimensions such as `monetization`), `threshold` (number). Merge: profile overrides defaults; renormalize weights to sum 100 and show the final weights used.
-3. No profile: use defaults and end the output with one line: `Tip: add your own gates, weights and threshold in ~/.config/buildnext/profile.md.` Never stop to ask.
+1. Read `rubric.md` in this skill's directory.
+2. Look for a profile at `./.buildnext/profile.md`, then `~/.config/buildnext/profile.md`. Its frontmatter may set `background`, `extra_gates`, `weights` (rubric keys; may add keys such as `monetization`) and `threshold`.
+3. No profile: use defaults and end the output with one line: `Tip: add your background, gates, weights and threshold in ~/.config/buildnext/profile.md.` Never stop to ask.
 
 ## Procedure (per idea)
 
-1. **Restate** the idea as `user → input → output`. If you cannot, G2 fails.
-2. **Gather evidence** (fast, real):
-   - Nearest competitors: `gh search repos "<2-3 word product noun>" --sort stars --limit 10 --json fullName,stargazersCount,pushedAt,description` (or the GitHub web search). Note stars and last push.
-   - Pain: the issues with the most 👍 in competitor repos (`gh search issues "<ask>" --sort reactions-+1 --limit 10`), or a recent `unshipped` report if one exists in `buildnext-reports/`.
-   - Platform check for G1: official changelogs/docs of the labs, clouds and platforms involved.
-   - Search demand (for Marketability and G3): Google suggestions for the use case via the unshipped CLI (`node <unshipped skill dir>/scripts/cli.ts search --run .buildnext/runs/score-<slug> --term "<use case>"`), then a web search on the strongest phrasing to see what ranks today. Real suggestions with only tutorials or workarounds ranking = demand without a product.
-   - Star potential: list the use cases and who has each; for each, the stars of the 3 closest comparable repos.
-3. **Gates:** apply G1–G3 and user gates. Any fail → REJECT; still show the dimension scores in parentheses for learning.
-4. **Score** each dimension 0–5 against the anchors, with a one-line reason, `[E]`/`[I]` tag, and the link behind `[E]`.
-5. **Compute** the weighted total and verdict. For VALIDATE, name the single cheapest test that would move it.
+1. **Restate** the idea as `user → input → output`, with the user named down to a role and tool ("Umami self-hosters on Keycloak"). If you cannot, or it does more than one job, G2 fails.
+2. **Gather evidence once** (reuse it when the same idea is rescored):
+   - Nearest competitors: `gh search repos "<2-3 word product noun>" --sort stars --limit 10 --json fullName,stargazersCount,pushedAt,description`. Note stars and last push.
+   - Pain: the issues with the most 👍 in competitor repos (`gh search issues "<ask>" --sort reactions-+1 --limit 10`), or a recent `unshipped` report in `buildnext-reports/`.
+   - G1 platform check: official changelogs and docs of the labs, clouds and platforms involved.
+   - Search demand: Google suggestions for the use case (`node <unshipped skill dir>/scripts/cli.ts search --run .buildnext/runs/score-<slug> --term "<use case>"` when the unshipped skill is installed, else your web search tool), then a web search on the strongest phrasing to see what ranks today. Suggestions with only tutorials or workarounds ranking = demand without a product.
+   - Star potential: the use cases, who has each, and the stars of the 3 closest comparable repos per use case.
+3. **Gates:** apply G1–G3 and user gates.
+4. **Judge** each dimension 0–5 against the anchors, with a one-line reason, `E` (fetched evidence, with link) or `I` (inferred) tag.
+5. **Compute** with the script, never by hand: write `{"dimensions": {"<key>": {"score": n, "tag": "E"|"I"}}, "weights": {...profile}, "threshold": n, "backgroundKnown": bool, "gatesFailed": [...]}` to `.buildnext/runs/score-<slug>.json` and run `node <this skill's base directory>/scripts/score.ts <file>`. Use its total, verdict, borderline flag and weights.
+6. For VALIDATE, name the single cheapest test that would move the score.
 
 ## Output
 
+Decision first; the table is collapsed.
+
 ```markdown
-## <Idea name>: <score>/100 — <VERDICT>
+## <Idea name>: <total>/100 <VERDICT>
 **Problem:** <who + what blocks them>. **Solution:** <user → input → output>. **Decision:** <one line>.
+**Strongest:** <dimension + evidence>. **Weakest:** <dimension + why>. **Next test:** <cheapest test>.
+
+<details><summary>Gates and scores</summary>
 
 | Gate | Result | Why |
 | Dimension | Score | Weight | Points | Tag | Reason |
-
-**Strongest:** ... **Weakest:** ... **Next test:** ...
+</details>
 ```
 
-Batch: score each idea, then a summary table sorted by score. Save results to `buildnext-reports/ideas-<date>.md` when the user is working in a project.
+Batch: one block per idea, then a summary table sorted by total. Save to `buildnext-reports/ideas-<date>.md` when working in a project.
 
 ## Writing rules
 
