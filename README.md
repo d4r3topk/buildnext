@@ -113,7 +113,7 @@ Scripts only fetch outside data (GitHub, Hacker News, npm, PyPI, Google autocomp
 ## How it differs from the usual options
 
 - **Asking a chatbot for ideas** returns plausible ideas with no evidence. buildnext starts from ranked user asks and links each one.
-- **Idea-validator skills** score the idea you bring, mostly on opinion. idea-score also checks the GitHub issues, competitors and search demand behind the idea, and the arithmetic is done by a script.
+- **Idea-validator skills** score the idea you bring. idea-score also checks the GitHub issues, competitors and search demand behind the idea, and the arithmetic is done by a script.
 - **Searching issues by hand** (`sort:reactions-+1-desc`) works for one repo. unshipped merges the same ask across many repos and wordings, then ranks them.
 
 ## Starting a startup, tool or platform? Start here
@@ -150,7 +150,7 @@ Partly. The evidence comes from public GitHub projects, so it is strongest for d
 ## FAQ
 
 ### What should I build with Claude Code?
-Run `/buildnext <domain>` with a line about your background. It mines unmet requests in that domain and returns the two best ideas with a plan, only if they clear the bar.
+Run `/buildnext <domain>` with a line about your background. It mines unmet requests in that domain and returns up to two ideas that clear the bar, each with a plan, or "don't build yet" with the evidence that would change it.
 
 ### How do I find SaaS ideas?
 For developer tools and self-hosted software, start where users already ask for something and don't get it. unshipped ranks open GitHub feature requests and discussions by reactions, comments and how many repos ask for the same thing. It does not cover markets without public GitHub projects.
