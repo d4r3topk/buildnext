@@ -60,7 +60,9 @@ Decision first; keep the main body to what is needed to choose. Save to `buildne
 
 If the verdict is "don't build yet", each card replaces Plan/Launch/Success with **What would change the verdict:** the specific evidence to go get.
 
-## Writing rules (reports and answers)
+## Writing rules
+
+Apply to everything this skill writes: ideas, reports, chat replies and progress updates.
 
 - Lead with the point: what the reader should decide, and why it matters to them.
 - Write for a reader with no context: absolute dates ("2026-12-13", not "last week"), full names of repos and tools, units on every number (stars, 👍, days, USD).
