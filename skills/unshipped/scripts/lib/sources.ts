@@ -104,8 +104,11 @@ export async function searchIssues(
   return asArray(asObject(body).items).map((raw) => toIssue(raw, repo)).slice(0, limit)
 }
 
-export async function countReposCreated(query: string, year: number, options: FetchOptions): Promise<number> {
-  const q = `${query} created:${year}-01-01..${year}-12-31`
+const quoted = (term: string): string => `"${term.replaceAll('"', '')}"`
+
+/** Repos created in a year whose name, description or README contains the exact phrase. */
+export async function countReposCreated(term: string, year: number, options: FetchOptions): Promise<number> {
+  const q = `${quoted(term)} in:name,description,readme created:${year}-01-01..${year}-12-31`
   const { body } = await fetchJson(`${GITHUB_API}/search/repositories?q=${encodeURIComponent(q)}&per_page=1`, options)
   return asNumber(asObject(body).total_count)
 }
@@ -114,7 +117,7 @@ export async function countHackerNewsStories(term: string, year: number, options
   const start = Date.UTC(year, 0, 1) / 1000
   const end = Date.UTC(year + 1, 0, 1) / 1000
   const filters = encodeURIComponent(`created_at_i>=${start},created_at_i<${end}`)
-  const url = `https://hn.algolia.com/api/v1/search?query=${encodeURIComponent(`"${term}"`)}&tags=story&numericFilters=${filters}&hitsPerPage=0`
+  const url = `https://hn.algolia.com/api/v1/search?query=${encodeURIComponent(quoted(term))}&tags=story&numericFilters=${filters}&hitsPerPage=0`
   const { body } = await fetchJson(url, { ...options, headers: undefined })
   return asNumber(asObject(body).nbHits)
 }
@@ -203,7 +206,7 @@ export const SEARCH_VARIANTS = ['{t}', 'how to {t}', 'best {t}', '{t} alternativ
 export async function googleSuggestions(term: string, options: FetchOptions): Promise<Record<string, string[]>> {
   const result: Record<string, string[]> = {}
   for (const variant of SEARCH_VARIANTS) {
-    const query = variant.replace('{t}', term)
+    const query = variant.replace('{t}', () => term)
     const url = `https://suggestqueries.google.com/complete/search?client=firefox&hl=en&q=${encodeURIComponent(query)}`
     const { body } = await fetchJson(url, { ...options, headers: { 'User-Agent': 'buildnext-unshipped' } })
     result[query] = asArray(asArray(body)[1]).map((suggestion) => asString(suggestion)).filter(Boolean)
