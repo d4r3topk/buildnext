@@ -161,6 +161,12 @@ export async function fetchDiscussions(repo: string, limit: number, options: Fet
   const [owner, name] = repo.split('/')
   const postBody = JSON.stringify({ query: DISCUSSIONS_QUERY, variables: { owner, name } })
   const { body } = await fetchJson(`${GITHUB_API}/graphql`, { ...options, postBody })
+  const errors = asArray(asObject(body).errors)
+  if (errors.length > 0) {
+    // GraphQL reports errors with HTTP 200; skip discussions rather than fail the run.
+    process.stderr.write(`warning: discussions unavailable for ${repo}: ${asString(asObject(errors[0]).message)}\n`)
+    return []
+  }
   const repository = asObject(asObject(asObject(body).data).repository)
   if (repository.hasDiscussionsEnabled !== true) return []
   return asArray(asObject(repository.discussions).nodes)
