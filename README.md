@@ -49,6 +49,10 @@ From [examples/self-hosted-web-analytics.md](examples/self-hosted-web-analytics.
 
 Every number links back to the issue, discussion or API it came from.
 
+More examples, all real runs on 2026-12-13:
+- [MCP servers: unshipped](examples/mcp-servers-unshipped.md): the top cross-repo ask is identity for Model Context Protocol (MCP) servers.
+- [MCP servers: buildnext](examples/mcp-servers-buildnext.md): six ideas scored over two revision rounds; the verdict is "don't build yet", with the evidence that would change it.
+
 ## What it does
 
 ### unshipped: the most requested features nobody has shipped
@@ -111,6 +115,37 @@ Scripts only fetch outside data (GitHub, Hacker News, npm, PyPI, Google autocomp
 - **Asking a chatbot for ideas** returns plausible ideas with no evidence. buildnext starts from ranked user asks and links each one.
 - **Idea-validator skills** score the idea you bring, mostly on opinion. idea-score also checks the GitHub issues, competitors and search demand behind the idea, and the arithmetic is done by a script.
 - **Searching issues by hand** (`sort:reactions-+1-desc`) works for one repo. unshipped merges the same ask across many repos and wordings, then ranks them.
+
+## Starting a startup, tool or platform? Start here
+
+Use buildnext as the first step before you build, or to prove an idea you already have.
+
+### I want to start a startup but don't have an idea. Where do I start?
+Pick a domain you know, run `/buildnext <domain>` with a line about your background, and read the two decision cards. Each card names a customer problem with linked evidence. If the verdict is "don't build yet", the card says which evidence is missing; [examples/mcp-servers-buildnext.md](examples/mcp-servers-buildnext.md) shows one.
+
+### How do I prove there is demand before I build?
+Run `/unshipped` on the products your users already use. Demand counts when users ask for it in public: 👍 on issues and discussions, the same ask repeated across competing repos, and people paying for workarounds. The report links every one, so others can check it.
+
+### How do I research a market for a developer tool or platform?
+`/unshipped <type of product>` covers the leading repos, when the space was built and took off, interest by year, package downloads and what people type into Google. Start with the decision cards; the space details are folded below them.
+
+### How do I check whether my idea already exists?
+`/score <your idea>` searches for competing repos, checks whether a major platform already ships it or plans to, and fails the idea at a gate if a healthy project already does the same job for the same user.
+
+### What evidence can I show co-founders, investors or early users?
+A dated report with links: the asks you solve, how many users asked, which tools fail them today, and what people search for. Numbers come from public sources, so anyone can verify them.
+
+### I have several ideas. How do I choose?
+Score them together: `/score idea one; idea two; idea three`. You get one table sorted by score, each row with its strongest and weakest dimension and the cheapest test to run next.
+
+### Should I build a platform or a focused tool first?
+Start with one focused tool that solves the top ask; buildnext names the adjacent asks that can join it later as the bundle. The rubric fails ideas that are too open-ended, so platform-sized ideas get cut down to their first job.
+
+### Where do I find my first users?
+In the threads the report links. The people who upvoted or commented on an ask told you they want it; answer them when you ship.
+
+### Does it work for startups outside developer tools?
+Partly. The evidence comes from public GitHub projects, so it is strongest for developer tools, self-hosted software, open-source alternatives and AI agents. Markets without public projects get weaker evidence, and the scores say so.
 
 ## FAQ
 
