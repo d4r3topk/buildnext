@@ -60,6 +60,15 @@ Decision first; keep the main body to what is needed to choose. Save to `buildne
 
 If the verdict is "don't build yet", each card replaces Plan/Launch/Success with **What would change the verdict:** the specific evidence to go get.
 
+## Writing rules (reports and answers)
+
+- Lead with the point: what the reader should decide, and why it matters to them.
+- Write for a reader with no context: absolute dates ("2026-12-13", not "last week"), full names of repos and tools, units on every number (stars, 👍, days, USD).
+- Spell out an acronym the first time (Single Sign-On (SSO)).
+- Numbers instead of adjectives: "177 👍 across 4 repos", not "huge demand". No weasel words (some, many, often, might, experts say) and no peacock words (best-in-class, powerful, innovative).
+- Every claim has a source link. Give the data and let the reader conclude.
+- Short sentences, active voice, no filler ("was able to successfully unblock" → "unblocked").
+
 ## Rules
 
 - No idea without linked evidence. No invented numbers.

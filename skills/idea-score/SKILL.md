@@ -18,7 +18,7 @@ Scores ideas against `rubric.md` (in this skill's directory) with evidence, and 
 1. **Restate** the idea as `user → input → output`. If you cannot, G2 fails.
 2. **Gather evidence** (fast, real):
    - Nearest competitors: `gh search repos "<2-3 word product noun>" --sort stars --limit 10 --json fullName,stargazersCount,pushedAt,description` (or the GitHub web search). Note stars and last push.
-   - Pain: issues with many 👍 in competitor repos (`gh search issues "<ask>" --sort reactions-+1 --limit 10`), or a recent `unshipped` report if one exists in `buildnext-reports/`.
+   - Pain: the issues with the most 👍 in competitor repos (`gh search issues "<ask>" --sort reactions-+1 --limit 10`), or a recent `unshipped` report if one exists in `buildnext-reports/`.
    - Platform check for G1: official changelogs/docs of the labs, clouds and platforms involved.
    - Search demand (for Marketability and G3): Google suggestions for the use case via the unshipped CLI (`node <unshipped skill dir>/scripts/cli.ts search --run .buildnext/runs/score-<slug> --term "<use case>"`), then a web search on the strongest phrasing to see what ranks today. Real suggestions with only tutorials or workarounds ranking = demand without a product.
    - Star potential: list the use cases and who has each; for each, the stars of the 3 closest comparable repos.
@@ -39,6 +39,15 @@ Scores ideas against `rubric.md` (in this skill's directory) with evidence, and 
 ```
 
 Batch: score each idea, then a summary table sorted by score. Save results to `buildnext-reports/ideas-<date>.md` when the user is working in a project.
+
+## Writing rules (reports and answers)
+
+- Lead with the point: what the reader should decide, and why it matters to them.
+- Write for a reader with no context: absolute dates ("2026-12-13", not "last week"), full names of repos and tools, units on every number (stars, 👍, days, USD).
+- Spell out an acronym the first time (Single Sign-On (SSO)).
+- Numbers instead of adjectives: "177 👍 across 4 repos", not "huge demand". No weasel words (some, many, often, might, experts say) and no peacock words (best-in-class, powerful, innovative).
+- Every claim has a source link. Give the data and let the reader conclude.
+- Short sentences, active voice, no filler ("was able to successfully unblock" → "unblocked").
 
 ## Rules
 

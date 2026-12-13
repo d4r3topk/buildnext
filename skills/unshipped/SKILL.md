@@ -22,7 +22,7 @@ Use one run directory per request: `RUN=.buildnext/runs/<YYYY-MM-DD>-<slug>`.
 1. **Classify the seed** (skip if given repos only). From the seed repo's README/topics, or the description: domain, subdomain, form (library, CLI, service, app, skill), language, audience. One short block.
 2. **Expand into searches.** Write 2–4 GitHub search queries (product nouns, 2–3 words, plus `topic:` where a clear topic exists). Avoid long sentences; they return junk.
 3. **Fetch repos:** `cli.ts repos --run $RUN --query "<q1>" --query "<q2>" [--repo owner/name ...] --limit 8 --history`. Then drop repos that are off-topic, archived, lists ("awesome-*"), or tutorials. Keep 4–10. If you drop repos, re-run with only `--repo` for the kept set.
-4. **Fetch issues:** `cli.ts issues --run $RUN --per-repo 40`. This includes open GitHub Discussions (many projects take feature requests there; upvotes count as 👍). Items labeled `discussion:<category>` came from Discussions; treat support/Q&A categories as questions.
+4. **Fetch issues:** `cli.ts issues --run $RUN --per-repo 40`. This includes open GitHub Discussions (some projects, Plausible for one, take feature requests there; upvotes count as 👍). Items labeled `discussion:<category>` came from Discussions; treat support/Q&A categories as questions.
 5. **Fetch interest signals:** `cli.ts signals --run $RUN --term "<core phrase>" [--npm <pkg>] [--pypi <pkg>]` using the space's core phrase and the leading package names when they exist.
 6. **Check Google demand:** `cli.ts search --run $RUN --term "<core phrase>" [--term "<product> <top ask>"]`. Drop suggestions with unrelated meanings. Then use your web search tool on the 2–3 strongest suggestions and the top asks (for example "umami sso", "self hosted analytics sso") and note what currently ranks: official docs, tutorials, workarounds, or competing products. A top ask with search demand and only workaround or tutorial results is a strong gap.
 7. **Judge issues** (read `issues.json`; titles + excerpts only):
@@ -68,6 +68,15 @@ Repo table (stars, created, took off + confidence, last push). Repo creation and
 Queries, repos kept/dropped, items fetched/excluded, run directory. Scores are reproducible from ranked.json.
 </details>
 ```
+
+## Writing rules (reports and answers)
+
+- Lead with the point: what the reader should decide, and why it matters to them.
+- Write for a reader with no context: absolute dates ("2026-12-13", not "last week"), full names of repos and tools, units on every number (stars, 👍, days, USD).
+- Spell out an acronym the first time (Single Sign-On (SSO)).
+- Numbers instead of adjectives: "177 👍 across 4 repos", not "huge demand". No weasel words (some, many, often, might, experts say) and no peacock words (best-in-class, powerful, innovative).
+- Every claim has a source link. Give the data and let the reader conclude.
+- Short sentences, active voice, no filler ("was able to successfully unblock" → "unblocked").
 
 ## Rules
 
