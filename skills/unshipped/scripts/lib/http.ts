@@ -89,22 +89,36 @@ function headersFor(url: string, headers: Readonly<Record<string, string>> | und
   return rest
 }
 
-function waitMsFor(response: Response, attempt: number): number {
+const REQUEST_TIMEOUT_MS = 30_000
+
+/** Ms to wait before retrying, or undefined when the response should not be retried. */
+function retryDelayMs(response: Response, attempt: number): number | undefined {
   const retryAfter = Number(response.headers.get('retry-after'))
-  if (Number.isFinite(retryAfter) && retryAfter > 0) return Math.min(retryAfter * 1000, MAX_WAIT_MS)
+  const rateLimited = response.headers.get('x-ratelimit-remaining') === '0'
+  if (response.status === 403 && !rateLimited && !(retryAfter > 0)) return undefined // permissions, not a limit
+  if (response.status !== 403 && response.status !== 429 && response.status < 500) return undefined
+  if (retryAfter > 0) return Math.min(retryAfter * 1000, MAX_WAIT_MS)
   const reset = Number(response.headers.get('x-ratelimit-reset'))
-  if (response.headers.get('x-ratelimit-remaining') === '0' && Number.isFinite(reset)) {
-    return Math.min(Math.max(reset * 1000 - Date.now(), 1000), MAX_WAIT_MS)
+  if (rateLimited && Number.isFinite(reset)) {
+    const untilReset = reset * 1000 - Date.now()
+    if (untilReset > MAX_WAIT_MS) {
+      throw new Error(`Rate limited until ${new Date(reset * 1000).toISOString()}. Set GITHUB_TOKEN or run \`gh auth login\` for higher limits.`)
+    }
+    return Math.max(untilReset, 1000)
   }
   // Exponential backoff so transient errors and secondary rate limits can clear.
   return Math.min(BASE_BACKOFF_MS * 2 ** attempt, MAX_WAIT_MS)
 }
 
-function isRetryable(status: number): boolean {
-  return status === 403 || status === 429 || status >= 500
-}
-
 const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms))
+
+/** GraphQL errors and incomplete searches arrive as HTTP 200; never cache them. */
+export function isCacheable(body: unknown): boolean {
+  if (typeof body !== 'object' || body === null) return true
+  const record = body as Record<string, unknown>
+  const hasErrors = Array.isArray(record.errors) && record.errors.length > 0
+  return !hasErrors && record.incomplete_results !== true
+}
 
 /** GET a JSON URL with a 24h file cache and retry on rate limits / server errors. */
 export async function fetchJson(url: string, options: FetchOptions): Promise<JsonResponse> {
@@ -115,22 +129,31 @@ export async function fetchJson(url: string, options: FetchOptions): Promise<Jso
   }
 
   for (let attempt = 0; attempt <= MAX_RETRIES; attempt += 1) {
-    const response = await fetch(url, {
-      method: options.postBody ? 'POST' : 'GET',
-      headers: options.postBody
-        ? { ...headersFor(url, options.headers), 'Content-Type': 'application/json' }
-        : headersFor(url, options.headers),
-      body: options.postBody,
-    })
+    let response: Response
+    try {
+      response = await fetch(url, {
+        method: options.postBody ? 'POST' : 'GET',
+        headers: options.postBody
+          ? { ...headersFor(url, options.headers), 'Content-Type': 'application/json' }
+          : headersFor(url, options.headers),
+        body: options.postBody,
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+      })
+    } catch (error) {
+      // Network failure or timeout: retry with backoff, keep the URL in the final error.
+      if (attempt === MAX_RETRIES) throw new Error(`Network error for ${url}: ${error instanceof Error ? error.message : String(error)}`)
+      await sleep(Math.min(BASE_BACKOFF_MS * 2 ** attempt, MAX_WAIT_MS))
+      continue
+    }
     if (response.ok) {
       const result: JsonResponse = { body: await response.json(), link: response.headers.get('link') }
-      writeCache(options.cacheDir, cachePath, result)
+      if (isCacheable(result.body)) writeCache(options.cacheDir, cachePath, result)
       return result
     }
-    if (!isRetryable(response.status) || attempt === MAX_RETRIES) {
-      throw new Error(`HTTP ${response.status} ${response.statusText} for ${url}`)
-    }
-    await sleep(waitMsFor(response, attempt))
+    const delay = attempt === MAX_RETRIES ? undefined : retryDelayMs(response, attempt)
+    await response.body?.cancel()
+    if (delay === undefined) throw new Error(`HTTP ${response.status} ${response.statusText} for ${url}`)
+    await sleep(delay)
   }
   throw new Error(`Exhausted retries for ${url}`)
 }
