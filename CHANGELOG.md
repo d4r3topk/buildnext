@@ -1,0 +1,13 @@
+# Changelog
+
+All notable changes. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [Semantic Versioning](https://semver.org/).
+
+## [0.1.0] - 2026-12-13
+
+### Added
+- `unshipped` skill: ranks unmet asks across GitHub issues and Discussions, merges duplicates across repos, explains each score, adds takeoff years, interest by year and Google search demand, and writes decision-first reports.
+- `idea-score` skill: gates plus a weighted 0-100 rubric (star potential, pain, gap, marketability, buildability, scope, self-use, compounding, defensibility), extendable through a profile file.
+- `buildnext` skill: domain and background to the 2 best ideas with a plan, after 2-3 revision rounds, or "don't build yet".
+- CLI commands `repos`, `issues`, `signals`, `search`, `rank` with a 24h cache and rate-limit backoff.
+- Claude Code plugin and marketplace manifests; `/unshipped`, `/score`, `/buildnext` commands.
+- Example report: self-hosted web analytics.
