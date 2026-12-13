@@ -1,6 +1,6 @@
 # buildnext v0 — Spec
 
-Status: v0.1 implemented · 2026-12-13 · Repo: `github.com/d4r3topk/buildnext` (private until launch) · License: MIT
+Status: v0.1 implemented · 2026-12-13 · Repo: `github.com/d4r3topk/buildnext` · License: MIT
 
 ## Overview
 
@@ -12,18 +12,18 @@ Builders pick projects from hunches, trending lists, or star counts. The evidenc
 
 ## Goals
 
-- [ ] `unshipped` v0.1: given 3–10 repos or one seed repo/type, return a ranked, explained list of unmet asks in under 5 minutes for ≤10 repos, every rank traceable to issue links.
-- [ ] `idea-score` v0.1: score an idea with default gates + weighted rubric; every dimension shows evidence or is tagged inferred; user rubric merged automatically when present.
-- [ ] `buildnext` v0.1: domain + background → 5–8 grounded ideas → score → up to 3 revision rounds (min 2 when below bar) → best 2 + strategy, or a clear "don't build yet".
-- [ ] One install command; zero post-install steps.
-- [ ] Launch with 3 real example reports in `examples/`.
+- [x] `unshipped` v0.1: given 3–10 repos or one seed repo/type, return a ranked, explained list of unmet asks in under 5 minutes for ≤10 repos, every rank traceable to issue links.
+- [x] `idea-score` v0.1: score an idea with default gates + weighted rubric; every dimension shows evidence or is tagged inferred; user rubric merged automatically when present.
+- [x] `buildnext` v0.1: domain + background → 5–8 grounded ideas → score → up to 3 revision rounds (min 2 when below bar) → best 2 + strategy, or a clear "don't build yet".
+- [x] One install command; zero post-install steps.
+- [ ] Launch with 3 real example reports in `examples/` (2 of 3 at v0.1: self-hosted web analytics, MCP servers).
 - [ ] Adoption targets after public launch: 150 stars and 3 external issues/PRs in the first 90 days; 1,000 stars in 12 months.
 
 ## Non-Goals
 
 - No implementation/SOP skill (roadmap, later).
 - No hosted service, dashboard, database, or paid tier.
-- No fake-star detection, Reddit scraping, or Google Trends automation (Trends is a manual optional check).
+- No fake-star detection, Reddit scraping, or Google Trends automation (the unshipped skill checks Trends manually when the agent's tools can open it).
 - No self-modifying scripts. New analyses = new script + test.
 - No personal data, personal rubrics, or author-specific gates in the repo.
 
@@ -31,7 +31,7 @@ Builders pick projects from hunches, trending lists, or star counts. The evidenc
 
 - As an indie dev, I give a niche ("self-hosted analytics") and get the top unmet asks across the leading repos so I can pick a feature or tool users already want.
 - As an OSS maintainer, I give my repo plus competitors and see which asks my users share with theirs, ranked, so I can prioritize the roadmap.
-- As a technical founder, I give my background and 2–5 domains and get the two best ideas with a 90-day plan, or an honest "none clear the bar yet, here's what evidence would change that".
+- As a technical founder, I give my background and 2–5 domains and get the two best ideas with an ordered build plan, or an honest "none clear the bar yet, here's what evidence would change that".
 - As any user with my own criteria, I drop a profile file with extra gates/weights and every run uses it without asking me.
 
 ## Technical Design
@@ -46,7 +46,7 @@ user ──> /buildnext (skill, LLM loop)
             └── uses /idea-score (skill: LLM + rubric.md + user profile)
 ```
 
-Rule: **scripts only for outside data and math** (GitHub, HN, npm/PyPI fetches; ranking/score arithmetic). All judgment lives in SKILL.md instructions. LLM steps run fresh each run by default for flexibility; `--pin` persists LLM decisions for repeatable runs.
+Rule: **scripts only for outside data and math** (GitHub, HN, npm/PyPI fetches; ranking/score arithmetic). All judgment lives in SKILL.md instructions. LLM steps run fresh each run by default for flexibility; keeping `clusters.json` and passing `--clusters` to `rank` reproduces a run exactly.
 
 ### Repo layout
 
@@ -69,7 +69,8 @@ buildnext/
 - `repos.json`: `{full_name, description, topics[], stars, created_at, pushed_at, license, takeoff_year|null, takeoff_confidence}`
 - `issues.json`: `{repo, number, url, title, body_excerpt(≤500 chars), labels[], reactions_total, reactions_plus1, comments, created_at, state}`
 - `signals.json`: `{query, hn_mentions_by_year{}, npm_downloads_by_month{}?, pypi_downloads_by_month{}?, repos_created_by_year{}}`
-- `llm.json` (LLM output, pinned only with `--pin`): `{seed_profile, queries[], issue_types{url: "feature"|"bug"|"question"}, clusters[{id, label, issue_urls[]}]}`
+- `clusters.json` and `excluded.json` (written by the agent): `[{id, label, issueUrls[]}]` and `{url: reason}`; validated and de-duplicated by `rank`.
+- `search.json`: Google autocomplete suggestions per term and intent variant.
 - `ranked.json`: `{cluster_id, label, score, breakdown{reactions, comments, age, cross_repo, declined_penalty}, repos[], issue_urls[]}`
 - Reports: `./buildnext-reports/<slug>.md`, decision first: up to 3 cards (customer problem, today, solution, bundle, why now, build/watch/skip), then a ranked table, then collapsed details.
 
@@ -86,7 +87,7 @@ GitHub REST (repo search, repo metadata, issues sorted by 👍, weekly stargazer
 
 ### idea-score rubric (public default)
 
-Gates (fail = reject, with reason): **G1 platform-native** (a major AI lab, cloud, or the host platform ships it or plausibly will within 18 months) · **G2 too open-ended** (no single job / named user / concrete output) · **G3 duplicate** (strong existing OSS covers the same job) · user `extra_gates`.
+Gates (fail = reject, with reason): **G1 platform-native** (a major AI lab, cloud, or the host platform ships it or plausibly will within 18 months) · **G2 too open-ended** (no single job / named user / concrete output) · **G3 solved** (a healthy open-source project already does the same job for the same user) · user `extra_gates`.
 Dimensions 0–5 with anchors, default weights (sum 100):
 
 | Dimension | Weight | How it's judged |
@@ -110,7 +111,7 @@ Monetization is not a default dimension; users who want it add it via profile `w
 3. Generate 5–8 ideas; each cites ≥2 issues from ranked output, names a niche user, states "why now" from signals, scoped ≤4 weeks solo.
 4. Score all with idea-score.
 5. If <2 ideas ≥ threshold (default 75): revise the weakest dimensions (narrow user, swap stronger asks, cut scope, sharpen differentiation), rescore. Minimum 2 rounds, maximum 3.
-6. Output best 2 with strategy (v1 scope in/out, 90-day plan, launch channels, success metrics) or "don't build yet" + evidence needed.
+6. Output decision cards (problem, solution, bundle, why it wins, decision) with plan, launch, success metrics and risk folded underneath; 1 passing idea gives "Build X", 0 gives "don't build yet" + the evidence needed. Totals and verdicts come from `skills/idea-score/scripts/score.ts`.
 
 ### External APIs
 
@@ -162,8 +163,8 @@ Node ≥ 22.18 (runs `.ts` directly via type stripping; zero npm runtime deps, b
 
 ## Open Questions
 
-1. ~~Stargazer history endpoint~~ verified 2026-12-13: `GET /repos/{o}/{r}/stargazers/history`, weekly totals, 30 weeks/page, newest first, full history via Link pagination.
-2. License: MIT (default) vs Apache-2.0 (patent grant).
-3. Default threshold 75 too strict for generic users? Recalibrate after examples.
-4. Discoverability research pending: final description, topics, FAQ.
-5. Name collisions: `buildnext` npm/GitHub user free (checked 2026-12-13); recheck before launch.
+1. Default threshold 75: recalibrate after 5+ real buildnext runs.
+2. Google Trends has no keyless API; the manual check depends on the agent's browser or search tool.
+3. Discussions pagination: only the 100 most recently updated open discussions are read per repo.
+
+Resolved 2026-12-13: stargazer history endpoint (weekly totals, paginated), license (MIT), discoverability (README, FAQ, topics, llms.txt), name (`buildnext` free on GitHub and npm).
