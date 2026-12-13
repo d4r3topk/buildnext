@@ -1,6 +1,6 @@
 {
   "name": "buildnext",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Find what to build next from real demand: rank unmet feature requests across GitHub issues, score ideas on a transparent rubric, and get the 2 best evidence-backed ideas with a build plan.",
   "author": { "name": "Trilok Tourani", "url": "https://github.com/d4r3topk" },
   "homepage": "https://github.com/d4r3topk/buildnext",

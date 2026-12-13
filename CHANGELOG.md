@@ -2,6 +2,14 @@
 
 All notable changes. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.1.1] - 2026-12-13
+
+### Fixed
+- Example reports: every card has a dated "why now" signal; the MCP buildnext report explains gates G1 and G3 and states the inference cap correctly; the analytics report lists its queries and search terms.
+- Report paths are the same in the spec and every skill: `buildnext-reports/<YYYY-MM-DD>-<skill>-<slug>.md`.
+- Spec matches the code: `cli.ts` subcommands, `score.ts` in the layout, inference cap scoped to evidence dimensions.
+- README: buildnext returns up to two ideas that clear the bar, or "don't build yet"; removed an unsourced comparison claim.
+
 ## [0.1.0] - 2026-12-13
 
 ### Added
