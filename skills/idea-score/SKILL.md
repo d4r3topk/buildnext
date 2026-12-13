@@ -30,7 +30,7 @@ Scores ideas against `rubric.md` (in this skill's directory) with evidence, and 
 
 ```markdown
 ## <Idea name>: <score>/100 — <VERDICT>
-<user → input → output>
+**Problem:** <who + what blocks them>. **Solution:** <user → input → output>. **Decision:** <one line>.
 
 | Gate | Result | Why |
 | Dimension | Score | Weight | Points | Tag | Reason |
