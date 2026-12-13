@@ -66,6 +66,16 @@ function writeJson(path: string, data: unknown): void {
   process.stderr.write(`wrote ${path}\n`)
 }
 
+/** Runs one unit of work; on failure warns and returns undefined so the rest of the run continues. */
+async function attempt<T>(label: string, work: () => Promise<T>): Promise<T | undefined> {
+  try {
+    return await work()
+  } catch (error) {
+    process.stderr.write(`warning: skipped ${label}: ${error instanceof Error ? error.message : String(error)}\n`)
+    return undefined
+  }
+}
+
 function fetchOptionsFor(args: ParsedArgs, withAuth: boolean): FetchOptions {
   const token = withAuth ? resolveGithubToken() : undefined
   if (withAuth && !token) process.stderr.write('warning: no GitHub token; limits are 10 searches/min and 60 requests/h\n')
@@ -80,15 +90,21 @@ async function runRepos(args: ParsedArgs, runDir: string): Promise<void> {
 
   for (const query of getList(args, 'query')) {
     const scoped = query.includes('stars:') ? query : `${query} stars:>=${minStars}`
-    for (const repo of await searchRepos(`${scoped} archived:false`, limit, options)) found.set(repo.fullName, repo)
+    const results = (await attempt(`query "${query}"`, () => searchRepos(`${scoped} archived:false`, limit, options))) ?? []
+    for (const repo of results) found.set(repo.fullName.toLowerCase(), repo)
   }
-  for (const name of getList(args, 'repo')) found.set(name, await getRepo(assertRepoName(name), options))
+  for (const name of getList(args, 'repo')) {
+    const repo = await attempt(`repo ${name}`, () => getRepo(assertRepoName(name), options))
+    if (repo) found.set(repo.fullName.toLowerCase(), repo)
+  }
   if (found.size === 0) throw new Error('Give at least one --query or --repo.')
 
   const repos: RepoWithTakeoff[] = []
   for (const repo of found.values()) {
-    const takeoff = args.booleans.has('history') ? computeTakeoff(await getStarHistory(repo.fullName, options)) : null
-    repos.push({ ...repo, takeoff })
+    const history = args.booleans.has('history')
+      ? await attempt(`star history for ${repo.fullName}`, () => getStarHistory(repo.fullName, options))
+      : undefined
+    repos.push({ ...repo, takeoff: history ? computeTakeoff(history) : null })
   }
   writeJson(join(runDir, 'repos.json'), repos.sort((a, b) => b.stars - a.stars))
 }
@@ -99,11 +115,13 @@ async function runIssues(args: ParsedArgs, runDir: string): Promise<void> {
   const perRepo = getNumber(args, 'per-repo', 40, 100)
   const includeClosed = args.booleans.has('include-closed')
   const issues: IssueRecord[] = []
-  const withDiscussions = !args.booleans.has('no-discussions')
+  const hasToken = Boolean(options.headers && 'Authorization' in options.headers)
+  if (!hasToken && !args.booleans.has('no-discussions')) process.stderr.write('warning: GitHub Discussions need a token; skipping them\n')
+  const withDiscussions = hasToken && !args.booleans.has('no-discussions')
   for (const repo of repos) {
     const name = assertRepoName(repo.fullName)
-    issues.push(...(await searchIssues(name, perRepo, includeClosed, options)))
-    if (withDiscussions) issues.push(...(await fetchDiscussions(name, perRepo, options)))
+    issues.push(...((await attempt(`issues for ${name}`, () => searchIssues(name, perRepo, includeClosed, options))) ?? []))
+    if (withDiscussions) issues.push(...((await attempt(`discussions for ${name}`, () => fetchDiscussions(name, perRepo, options))) ?? []))
   }
   writeJson(join(runDir, 'issues.json'), issues)
 }
@@ -120,8 +138,10 @@ async function runSignals(args: ParsedArgs, runDir: string): Promise<void> {
     const hackerNewsStoriesByYear: Record<string, number> = {}
     const reposCreatedByYear: Record<string, number> = {}
     for (const year of yearRange) {
-      hackerNewsStoriesByYear[year] = await countHackerNewsStories(term, year, options)
-      reposCreatedByYear[year] = await countReposCreated(term, year, options)
+      const stories = await attempt(`HN ${term} ${year}`, () => countHackerNewsStories(term, year, options))
+      const created = await attempt(`repo count ${term} ${year}`, () => countReposCreated(term, year, options))
+      if (stories !== undefined) hackerNewsStoriesByYear[year] = stories
+      if (created !== undefined) reposCreatedByYear[year] = created
     }
     terms.push({ term, hackerNewsStoriesByYear, reposCreatedByYear })
   }
@@ -130,8 +150,14 @@ async function runSignals(args: ParsedArgs, runDir: string): Promise<void> {
   const npm = getList(args, 'npm')
   const pypi = getList(args, 'pypi')
   const packages = []
-  for (const name of npm) packages.push({ registry: 'npm', name, downloadsByMonth: await npmDownloadsByMonth(name, now, options) })
-  for (const name of pypi) packages.push({ registry: 'pypi', name, downloadsByMonth: await pypiDownloadsByMonth(name, options) })
+  for (const name of npm) {
+    const downloadsByMonth = await attempt(`npm ${name}`, () => npmDownloadsByMonth(name, now, options))
+    if (downloadsByMonth) packages.push({ registry: 'npm', name, downloadsByMonth })
+  }
+  for (const name of pypi) {
+    const downloadsByMonth = await attempt(`PyPI ${name}`, () => pypiDownloadsByMonth(name, options))
+    if (downloadsByMonth) packages.push({ registry: 'pypi', name, downloadsByMonth })
+  }
 
   writeJson(join(runDir, 'signals.json'), {
     generatedAt: now.toISOString(),
@@ -146,7 +172,10 @@ async function runSearch(args: ParsedArgs, runDir: string): Promise<void> {
   const terms = getList(args, 'term')
   if (terms.length === 0) throw new Error('Give at least one --term.')
   const results = []
-  for (const term of terms) results.push({ term, suggestions: await googleSuggestions(term, options) })
+  for (const term of terms) {
+    const suggestions = await attempt(`Google suggestions for ${term}`, () => googleSuggestions(term, options))
+    if (suggestions) results.push({ term, suggestions })
+  }
   writeJson(join(runDir, 'search.json'), {
     generatedAt: new Date().toISOString(),
     source: 'Google autocomplete (unofficial, no key): shows demand exists, not volume',
@@ -157,7 +186,7 @@ async function runSearch(args: ParsedArgs, runDir: string): Promise<void> {
 function runRank(args: ParsedArgs, runDir: string): void {
   const excludePath = insideCwd(getString(args, 'exclude', join(runDir, 'excluded.json')))
   const excluded = existsSync(excludePath) ? readJson<Record<string, string>>(excludePath) : {}
-  const issues = readJson<IssueRecord[]>(join(runDir, 'issues.json')).filter((issue) => !(issue.url in excluded))
+  const issues = readJson<IssueRecord[]>(join(runDir, 'issues.json')).filter((issue) => !Object.hasOwn(excluded, issue.url))
   const clustersPath = insideCwd(getString(args, 'clusters', join(runDir, 'clusters.json')))
   const clusters = existsSync(clustersPath) ? readJson<Cluster[]>(clustersPath) : []
   if (clusters.length === 0) process.stderr.write('note: no clusters file; ranking issues individually\n')
