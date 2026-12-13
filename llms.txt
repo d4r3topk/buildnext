@@ -3,12 +3,12 @@
 > Open-source Agent Skills for Claude Code that find unmet feature requests in GitHub issues and discussions, score project ideas on a transparent 0-100 rubric, and recommend the 2 best ideas to build in a domain, or say that nothing is worth building yet.
 
 ## Skills
-- [unshipped](skills/unshipped/SKILL.md): ranks what users keep asking for and no one has shipped, across competing repos, with explained scores, takeoff years and search demand
-- [idea-score](skills/idea-score/SKILL.md): gates plus a weighted rubric; extendable through a profile file
-- [rubric](skills/idea-score/rubric.md): the default gates, dimensions, anchors and verdict bands
-- [buildnext](skills/buildnext/SKILL.md): domain plus background to the 2 best evidence-backed ideas with a plan
+- [unshipped](https://github.com/d4r3topk/buildnext/blob/main/skills/unshipped/SKILL.md): ranks what users keep asking for and no one has shipped, across competing repos, with explained scores, takeoff years and search demand
+- [idea-score](https://github.com/d4r3topk/buildnext/blob/main/skills/idea-score/SKILL.md): gates plus a weighted rubric scored by a script; extendable through a profile file
+- [rubric](https://github.com/d4r3topk/buildnext/blob/main/skills/idea-score/rubric.md): the default gates, dimensions, anchors and verdict bands
+- [buildnext](https://github.com/d4r3topk/buildnext/blob/main/skills/buildnext/SKILL.md): domain plus background to the 2 best evidence-backed ideas with a plan
 
 ## Docs
-- [README](README.md): install, quick start, scoring formula, comparison, FAQ
-- [Example report](examples/self-hosted-web-analytics.md): self-hosted web analytics
-- [Profile template](profile.example.md)
+- [README](https://github.com/d4r3topk/buildnext/blob/main/README.md): install, quick start, scoring formula, comparison, FAQ
+- [Example report](https://github.com/d4r3topk/buildnext/blob/main/examples/self-hosted-web-analytics.md): self-hosted web analytics
+- [Profile template](https://github.com/d4r3topk/buildnext/blob/main/profile.example.md)
