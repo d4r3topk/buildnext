@@ -194,6 +194,11 @@ function runRank(args: ParsedArgs, runDir: string): void {
   if (unmatchedUrls.length > 0) process.stderr.write(`warning: ${unmatchedUrls.length} cluster URLs match no fetched item: ${unmatchedUrls.slice(0, 5).join(', ')}\n`)
   if (duplicateUrls.length > 0) process.stderr.write(`warning: ${duplicateUrls.length} URLs appeared in more than one cluster; kept the first\n`)
   process.stderr.write(`ranking ${issues.length} items (${Object.keys(excluded).length} excluded)\n`)
+  const clustered = new Set(clusters.flatMap((cluster) => cluster.issueUrls))
+  const unclassified = issues.filter((issue) => !clustered.has(issue.url)).length
+  if (unclassified > 0 && clusters.length > 0) {
+    process.stderr.write(`note: ${unclassified} items are in no cluster and not excluded; each ranks as its own ask\n`)
+  }
   const ranked = rankClusters(issues, clusters, new Date())
   writeJson(join(runDir, 'ranked.json'), ranked)
   for (const cluster of ranked.slice(0, 10)) {
