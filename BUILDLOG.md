@@ -4,7 +4,7 @@ Decisions, releases and adoption numbers, newest first. Dates are absolute.
 
 ## 2026-12-13: v0.1.0
 
-**Shipped:** unshipped, idea-score and buildnext as one Claude Code plugin; a CLI with repos, issues, signals, search and rank commands; one example report.
+**Shipped:** unshipped, idea-score and buildnext as one Claude Code plugin; a CLI with repos, issues, signals, search and rank commands; three example reports (self-hosted web analytics; MCP servers unshipped and buildnext).
 
 **Decisions**
 - **Scripts only for outside data and math.** Fetching and ranking must give exact, repeatable numbers. Classifying, merging duplicate asks and writing ideas stay with the agent, fresh each run, so the skills adapt to new domains without code changes.
