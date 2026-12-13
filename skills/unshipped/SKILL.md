@@ -24,12 +24,13 @@ Use one run directory per request: `RUN=.buildnext/runs/<YYYY-MM-DD>-<slug>`.
 3. **Fetch repos:** `cli.ts repos --run $RUN --query "<q1>" --query "<q2>" [--repo owner/name ...] --limit 8 --history`. Then drop repos that are off-topic, archived, lists ("awesome-*"), or tutorials. Keep 4–10. If you drop repos, re-run with only `--repo` for the kept set.
 4. **Fetch issues:** `cli.ts issues --run $RUN --per-repo 40`. This includes open GitHub Discussions (many projects take feature requests there; upvotes count as 👍). Items labeled `discussion:<category>` came from Discussions; treat support/Q&A categories as questions.
 5. **Fetch interest signals:** `cli.ts signals --run $RUN --term "<core phrase>" [--npm <pkg>] [--pypi <pkg>]` using the space's core phrase and the leading package names when they exist.
-6. **Judge issues** (read `issues.json`; titles + excerpts only):
+6. **Check Google demand:** `cli.ts search --run $RUN --term "<core phrase>" [--term "<product> <top ask>"]`. Drop suggestions with unrelated meanings. Then use your web search tool on the 2–3 strongest suggestions and the top asks (for example "umami sso", "self hosted analytics sso") and note what currently ranks: official docs, tutorials, workarounds, or competing products. A top ask with search demand and only workaround or tutorial results is a strong gap.
+7. **Judge issues** (read `issues.json`; titles + excerpts only):
    - Type each: feature request, bug, question, other. Keep feature requests and capability gaps (a bug that is really "X is unsupported" counts).
    - **Cluster** the same ask across repos and wordings ("SSO", "SAML login", "OIDC auth" → one ask). Name each cluster as the capability users want, in plain words.
    - Write `$RUN/clusters.json`: `[{"id":"kebab-id","label":"Plain-language ask","issueUrls":["..."]}]`. Only kept issues; leave bugs/questions out of every cluster and list their URLs in `$RUN/excluded.json` as `{"url":"reason"}`.
-7. **Rank:** `cli.ts rank --run $RUN`. It reads `clusters.json` and skips every URL in `excluded.json`, so the ranking only contains real asks.
-8. **Write the report** to `buildnext-reports/<slug>.md` using the template below.
+8. **Rank:** `cli.ts rank --run $RUN`. It reads `clusters.json` and skips every URL in `excluded.json`, so the ranking only contains real asks.
+9. **Write the report** to `buildnext-reports/<slug>.md` using the template below.
 
 ## Report template
 
@@ -50,6 +51,9 @@ For the top 5: score breakdown (reactions, comments, age, cross-repo multiplier,
 | Repo | Stars | Created | Took off | Last push |
 (takeoff year + confidence from repos.json; "low" confidence means growth was spread out)
 When it was mostly built: <years with most repo creation>. Interest trend: <HN stories and repos created by year, one sentence>. Downloads: <if fetched>.
+
+## What people search
+Real Google suggestions for the space and top asks (from search.json), and what ranks today for the strongest 2–3 (docs, tutorial, workaround, competitor). One line on where search demand meets an unmet ask.
 
 ## What this suggests building
 2–4 bullets, each tied to specific asks above. No ideas without evidence.
