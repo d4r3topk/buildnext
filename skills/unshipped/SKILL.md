@@ -34,32 +34,39 @@ Use one run directory per request: `RUN=.buildnext/runs/<YYYY-MM-DD>-<slug>`.
 
 ## Report template
 
+Decision first. The reader should be able to choose in under two minutes; everything else goes in collapsed sections.
+
 ```markdown
 # Unshipped: <space> (<date>)
 
-<One-sentence answer: the #1 unmet ask and its evidence.>
+**Bottom line:** <the one opportunity worth acting on, and why, in one sentence>.
 
-## Top unmet asks
-| # | Ask | Score | 👍 | Repos asking | Evidence |
-|---|---|---|---|---|---|
-(top 10; Evidence = 1–3 issue links)
+## Top opportunities
+(3 cards max. Bundle related asks into one opportunity when they share the same users, setup or code path.)
 
-## Why these rank where they do
-For the top 5: score breakdown (reactions, comments, age, cross-repo multiplier, declined penalty) in one line each, plus one line on why it is still unshipped (maintainer said no / open for years / partial workaround).
+### 1. <Opportunity name, in plain words>
+- **Customer problem:** <who is blocked, and what they can't do>. Evidence: <N 👍 across M repos>, <1–2 issue links>.
+- **Today:** <native support? community workarounds? paid add-ons? from search results, with links>.
+- **Solution:** <what to build, as one line: form + input → output (plugin, sidecar, library, CLI, skill)>.
+- **Bundle with:** <related asks that ride along, e.g. "2FA and API tokens: same auth layer">.
+- **Why now:** <one signal: trend, platform change, ask open for years, search demand>.
+- **Decision:** Build / Watch / Skip — <one reason>.
 
-## The space
-| Repo | Stars | Created | Took off | Last push |
-(takeoff year + confidence from repos.json; "low" confidence means growth was spread out)
-When it was mostly built: <years with most repo creation>. Interest trend: <HN stories and repos created by year, one sentence>. Downloads: <if fetched>.
+## Ranked asks
+| # | Ask | Score | 👍 | Repos | Top link |
+(top 10, one line each)
 
-## What people search
-Real Google suggestions for the space and top asks (from search.json), and what ranks today for the strongest 2–3 (docs, tutorial, workaround, competitor). One line on where search demand meets an unmet ask.
+<details><summary>Why they rank where they do</summary>
+Score breakdown per top-5 ask (combined reactions, comments, age, cross-repo multiplier). Formula: see README.
+</details>
 
-## What this suggests building
-2–4 bullets, each tied to specific asks above. No ideas without evidence.
+<details><summary>The space: repos, when it was built, when it took off, search demand</summary>
+Repo table (stars, created, took off + confidence, last push). Repo creation and HN stories by year. Google suggestions worth noting and what ranks today.
+</details>
 
-## Method
-Repos searched, issue counts, excluded counts, ranking formula link, run directory. Scores are reproducible from `ranked.json`.
+<details><summary>Method</summary>
+Queries, repos kept/dropped, items fetched/excluded, run directory. Scores are reproducible from ranked.json.
+</details>
 ```
 
 ## Rules
