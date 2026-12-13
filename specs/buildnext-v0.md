@@ -1,6 +1,6 @@
 # buildnext v0 — Spec
 
-Status: draft for review · 2026-12-13 · Repo: `github.com/d4r3topk/buildnext` (private until launch) · License: MIT
+Status: v0.1 implemented · 2026-12-13 · Repo: `github.com/d4r3topk/buildnext` (private until launch) · License: MIT
 
 ## Overview
 
@@ -71,16 +71,18 @@ buildnext/
 - `signals.json`: `{query, hn_mentions_by_year{}, npm_downloads_by_month{}?, pypi_downloads_by_month{}?, repos_created_by_year{}}`
 - `llm.json` (LLM output, pinned only with `--pin`): `{seed_profile, queries[], issue_types{url: "feature"|"bug"|"question"}, clusters[{id, label, issue_urls[]}]}`
 - `ranked.json`: `{cluster_id, label, score, breakdown{reactions, comments, age, cross_repo, declined_penalty}, repos[], issue_urls[]}`
-- Reports: `./buildnext-reports/<slug>.md` (human-readable, every claim linked).
+- Reports: `./buildnext-reports/<slug>.md`, decision first: up to 3 cards (customer problem, today, solution, bundle, why now, build/watch/skip), then a ranked table, then collapsed details.
 
 Profile (`~/.config/buildnext/profile.md`, overridable by `./.buildnext/profile.md`): YAML frontmatter `{background, extra_gates[], weights{}, threshold}` + free text. Never committed (`.gitignore`).
 
-### Ranking math (scripts/rank.ts, deterministic)
+### Ranking math (scripts/lib/rank.ts, deterministic)
 
-Per issue: `s = 3·ln(1+reactions_plus1) + 1·ln(1+reactions_other) + 1.5·ln(1+comments) + age_term − declined_penalty`
-- `age_term = min(2, years_open)` (long-standing asks matter; capped).
-- `declined_penalty = 3` if labeled wontfix/declined/out-of-scope.
-Per cluster: `score = Σ s_i × (1 + 0.5·(distinct_repos − 1))`. Output keeps every term so the report can explain each rank. Coefficients live in one constants file, documented in README.
+Cluster score = (3·ln(1+Σ👍) + 1·ln(1+Σother reactions) + 1.5·ln(1+Σcomments) + min(2, oldest years open) − 3 if every member is declined) × (1 + 0.25·(distinct repos − 1)).
+Reactions and comments are summed before the log so one ask split across many low-vote issues cannot outrank one heavily upvoted ask (found on a real run, 2026-12-13). Per-issue scores are kept for display. Coefficients live in one constant.
+
+### Data sources (scripts/lib/sources.ts)
+
+GitHub REST (repo search, repo metadata, issues sorted by 👍, weekly stargazer history), GitHub GraphQL (open Discussions; upvotes count as 👍, since projects such as Plausible take requests there), Hacker News Algolia (stories per year), GitHub search counts (repos created per year), npm and pypistats (monthly downloads), Google autocomplete (search demand, no key). The GitHub token is sent only to api.github.com.
 
 ### idea-score rubric (public default)
 
