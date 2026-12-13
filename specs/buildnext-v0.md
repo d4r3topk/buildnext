@@ -4,7 +4,7 @@ Status: v0.1 implemented · 2026-12-13 · Repo: `github.com/d4r3topk/buildnext` 
 
 ## Overview
 
-buildnext is an open-source Claude Code skills repo that answers "what should I build next?" with evidence instead of vibes. It ships three skills that chain together: **unshipped** finds what users keep asking for across a space of GitHub repos and haven't gotten; **idea-score** scores any idea with transparent gates and a 0–100 rubric; **buildnext** turns a domain plus a builder's background into ideas, scores them, revises weak ones, and returns the best two with a build strategy only when they clear a bar.
+buildnext is an open-source Claude Code skills repo that answers "what should I build next?" with evidence instead of vibes. It ships three skills that chain together: **unshipped** finds what users keep asking for across a space of GitHub repos and haven't gotten; **idea-score** scores any idea with transparent gates and a 0–100 rubric; **buildnext** turns a domain plus a builder's background into ideas, scores them, revises weak ones, and returns up to two that clear a bar, each with a build strategy, or "don't build yet".
 
 ## Problem Statement
 
@@ -41,7 +41,7 @@ Builders pick projects from hunches, trending lists, or star counts. The evidenc
 ```
 user ──> /buildnext (skill, LLM loop)
             ├── uses /unshipped (skill: LLM judgment + scripts)
-            │      scripts/  search-repos · fetch-issues · signals · rank   (deterministic, cached)
+            │      scripts/  cli.ts repos · issues · signals · search · rank   (deterministic, cached)
             │      LLM:      classify seed · expand queries · issue type · cluster asks · summarize
             └── uses /idea-score (skill: LLM + rubric.md + user profile)
 ```
@@ -57,7 +57,7 @@ buildnext/
 ├── commands/{unshipped.md, score.md, buildnext.md}
 ├── skills/
 │   ├── unshipped/{SKILL.md, scripts/*.ts, tests/*.test.ts}
-│   ├── idea-score/{SKILL.md, rubric.md}
+│   ├── idea-score/{SKILL.md, rubric.md, scripts/score.ts, tests/score.test.ts}
 │   └── buildnext/SKILL.md
 ├── profile.example.md
 ├── examples/<niche>.md
@@ -72,7 +72,7 @@ buildnext/
 - `clusters.json` and `excluded.json` (written by the agent): `[{id, label, issueUrls[]}]` and `{url: reason}`; validated and de-duplicated by `rank`.
 - `search.json`: Google autocomplete suggestions per term and intent variant.
 - `ranked.json`: `{cluster_id, label, score, breakdown{reactions, comments, age, cross_repo, declined_penalty}, repos[], issue_urls[]}`
-- Reports: `./buildnext-reports/<slug>.md`, decision first: up to 3 cards (customer problem, today, solution, bundle, why now, build/watch/skip), then a ranked table, then collapsed details.
+- Reports: `./buildnext-reports/<YYYY-MM-DD>-<skill>-<slug>.md` (`unshipped`, `ideas`, `buildnext`), decision first: up to 3 cards (customer problem, today, solution, bundle, why now, build/watch/skip), then a ranked table, then collapsed details.
 
 Profile (`~/.config/buildnext/profile.md`, overridable by `./.buildnext/profile.md`): YAML frontmatter `{background, extra_gates[], weights{}, threshold}` + free text. Never committed (`.gitignore`).
 
@@ -102,7 +102,7 @@ Dimensions 0–5 with anchors, default weights (sum 100):
 | Compounding | 7 | Feeds other tools, content, or reputation. |
 | Defensibility | 5 | Hard to clone in a weekend (data, workflow depth, community). |
 
-Monetization is not a default dimension; users who want it add it via profile `weights`. User `weights` override any default. Bands: ≥75 build, 60–74 validate, <60 park. Each score tagged [E] evidence or [I] inferred; >50% [I] caps verdict at validate.
+Monetization is not a default dimension; users who want it add it via profile `weights`. User `weights` override any default. Bands: ≥75 build, 60–74 validate, <60 park. Each score tagged [E] evidence or [I] inferred; More than half of the evidence dimensions (star potential, pain, gap, marketability, profile-added) tagged [I] caps the verdict at validate; judgment dimensions never trigger the cap.
 
 ### buildnext loop
 
@@ -118,7 +118,7 @@ Monetization is not a default dimension; users who want it add it via profile `w
 | Source | Use | Auth / limits |
 |---|---|---|
 | GitHub REST search repos/issues | discovery, unmet asks | `GITHUB_TOKEN` or `gh auth token`; search 30 req/min |
-| GitHub stargazer history | takeoff year | verify endpoint (open question); fallback: null + "low confidence" |
+| GitHub stargazer history | takeoff year | weekly totals, paginated; fallback: null + "low confidence" |
 | HN Algolia `hn.algolia.com/api/v1` | interest by year | none |
 | npm `api.npmjs.org/downloads` / pypistats | download trends | none |
 

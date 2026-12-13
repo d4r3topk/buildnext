@@ -30,7 +30,7 @@ Use one run directory per request: `RUN=.buildnext/runs/<YYYY-MM-DD>-<slug>`. Re
    - **Cluster** the same ask across repos and wordings ("SSO", "SAML login", "OIDC auth" → one ask). Name each cluster as the capability users want, in plain words.
    - Write `$RUN/clusters.json`: `[{"id":"kebab-id","label":"Plain-language ask","issueUrls":["..."]}]` with every kept ask (a single-issue ask is a one-item cluster). Put every other item (bugs, questions, other) in `$RUN/excluded.json` as `{"url":"reason"}`. Every fetched item must land in exactly one of the two files; `rank` reports any it finds in neither.
 8. **Rank:** `cli.ts rank --run $RUN`. It reads `clusters.json` and skips every URL in `excluded.json`, so the ranking only contains real asks.
-9. **Write the report** to `buildnext-reports/<slug>.md` using the template below.
+9. **Write the report** to `buildnext-reports/<YYYY-MM-DD>-unshipped-<slug>.md` using the template below.
 
 ## Report template
 
