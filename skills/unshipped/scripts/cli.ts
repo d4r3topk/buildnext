@@ -2,8 +2,8 @@
 // unshipped data CLI: fetches outside data and does the ranking math.
 // All judgment (classification, clustering, summaries) happens in SKILL.md.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
-import { getList, getNumber, getString, parseArgs, type ParsedArgs } from './lib/args.ts'
+import { join, relative, resolve, isAbsolute } from 'node:path'
+import { assertRepoName, getList, getNumber, getString, parseArgs, type ParsedArgs } from './lib/args.ts'
 import { githubHeaders, resolveGithubToken, type FetchOptions } from './lib/http.ts'
 import { rankClusters, type Cluster, type IssueRecord } from './lib/rank.ts'
 import {
@@ -44,9 +44,21 @@ interface RepoWithTakeoff extends RepoRecord {
   takeoff: Takeoff | null
 }
 
+/** Keeps every file the CLI reads or writes inside the working directory. */
+function insideCwd(path: string): string {
+  const absolute = resolve(path)
+  const fromCwd = relative(process.cwd(), absolute)
+  if (fromCwd.startsWith('..') || isAbsolute(fromCwd)) throw new Error(`Path must be inside the working directory: ${path}`)
+  return absolute
+}
+
 function readJson<T>(path: string): T {
   if (!existsSync(path)) throw new Error(`Missing ${path}. Run the previous step first.`)
-  return JSON.parse(readFileSync(path, 'utf8')) as T
+  try {
+    return JSON.parse(readFileSync(path, 'utf8')) as T
+  } catch {
+    throw new Error(`Not valid JSON: ${path}`)
+  }
 }
 
 function writeJson(path: string, data: unknown): void {
@@ -62,15 +74,15 @@ function fetchOptionsFor(args: ParsedArgs, withAuth: boolean): FetchOptions {
 
 async function runRepos(args: ParsedArgs, runDir: string): Promise<void> {
   const options = fetchOptionsFor(args, true)
-  const limit = getNumber(args, 'limit', 15)
-  const minStars = getNumber(args, 'min-stars', 50)
+  const limit = getNumber(args, 'limit', 15, 100)
+  const minStars = getNumber(args, 'min-stars', 50, 1_000_000)
   const found = new Map<string, RepoRecord>()
 
   for (const query of getList(args, 'query')) {
     const scoped = query.includes('stars:') ? query : `${query} stars:>=${minStars}`
     for (const repo of await searchRepos(`${scoped} archived:false`, limit, options)) found.set(repo.fullName, repo)
   }
-  for (const name of getList(args, 'repo')) found.set(name, await getRepo(name, options))
+  for (const name of getList(args, 'repo')) found.set(name, await getRepo(assertRepoName(name), options))
   if (found.size === 0) throw new Error('Give at least one --query or --repo.')
 
   const repos: RepoWithTakeoff[] = []
@@ -84,20 +96,21 @@ async function runRepos(args: ParsedArgs, runDir: string): Promise<void> {
 async function runIssues(args: ParsedArgs, runDir: string): Promise<void> {
   const options = fetchOptionsFor(args, true)
   const repos = readJson<RepoRecord[]>(join(runDir, 'repos.json'))
-  const perRepo = getNumber(args, 'per-repo', 40)
+  const perRepo = getNumber(args, 'per-repo', 40, 100)
   const includeClosed = args.booleans.has('include-closed')
   const issues: IssueRecord[] = []
   const withDiscussions = !args.booleans.has('no-discussions')
   for (const repo of repos) {
-    issues.push(...(await searchIssues(repo.fullName, perRepo, includeClosed, options)))
-    if (withDiscussions) issues.push(...(await fetchDiscussions(repo.fullName, perRepo, options)))
+    const name = assertRepoName(repo.fullName)
+    issues.push(...(await searchIssues(name, perRepo, includeClosed, options)))
+    if (withDiscussions) issues.push(...(await fetchDiscussions(name, perRepo, options)))
   }
   writeJson(join(runDir, 'issues.json'), issues)
 }
 
 async function runSignals(args: ParsedArgs, runDir: string): Promise<void> {
   const options = fetchOptionsFor(args, true)
-  const years = getNumber(args, 'years', 8)
+  const years = getNumber(args, 'years', 8, 20)
   const now = new Date()
   const currentYear = now.getUTCFullYear()
   const yearRange = Array.from({ length: years }, (_, index) => currentYear - years + 1 + index)
@@ -142,10 +155,10 @@ async function runSearch(args: ParsedArgs, runDir: string): Promise<void> {
 }
 
 function runRank(args: ParsedArgs, runDir: string): void {
-  const excludePath = getString(args, 'exclude', join(runDir, 'excluded.json'))
+  const excludePath = insideCwd(getString(args, 'exclude', join(runDir, 'excluded.json')))
   const excluded = existsSync(excludePath) ? readJson<Record<string, string>>(excludePath) : {}
   const issues = readJson<IssueRecord[]>(join(runDir, 'issues.json')).filter((issue) => !(issue.url in excluded))
-  const clustersPath = getString(args, 'clusters', join(runDir, 'clusters.json'))
+  const clustersPath = insideCwd(getString(args, 'clusters', join(runDir, 'clusters.json')))
   const clusters = existsSync(clustersPath) ? readJson<Cluster[]>(clustersPath) : []
   if (clusters.length === 0) process.stderr.write('note: no clusters file; ranking issues individually\n')
   process.stderr.write(`ranking ${issues.length} items (${Object.keys(excluded).length} excluded)\n`)
@@ -162,7 +175,7 @@ async function main(): Promise<void> {
     process.stdout.write(`${USAGE}\n`)
     return
   }
-  const runDir = getString(args, 'run', '.buildnext/runs/latest')
+  const runDir = insideCwd(getString(args, 'run', '.buildnext/runs/latest'))
   mkdirSync(runDir, { recursive: true })
 
   switch (args.command) {

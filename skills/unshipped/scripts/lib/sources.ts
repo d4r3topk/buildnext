@@ -1,4 +1,4 @@
-import { fetchJson, nextLink, type FetchOptions } from './http.ts'
+import { fetchJson, isGithubApiUrl, nextLink, type FetchOptions } from './http.ts'
 import type { IssueRecord } from './rank.ts'
 import type { StarWeek } from './takeoff.ts'
 
@@ -66,7 +66,8 @@ export async function getStarHistory(fullName: string, options: FetchOptions): P
   for (let page = 0; url && page < MAX_HISTORY_PAGES; page += 1) {
     const response = await fetchJson(url, options)
     weeks.push(...asArray(response.body).map((raw) => ({ week: asNumber(asObject(raw).week), total: asNumber(asObject(raw).total) })))
-    url = nextLink(response.link)
+    const next = nextLink(response.link)
+    url = next && isGithubApiUrl(next) ? next : undefined
   }
   return weeks
 }
@@ -96,9 +97,9 @@ export async function searchIssues(
   includeClosed: boolean,
   options: FetchOptions,
 ): Promise<IssueRecord[]> {
-  const state = includeClosed ? '' : '+is:open'
+  const query = `repo:${repo} is:issue${includeClosed ? '' : ' is:open'}`
   const perPage = Math.min(Math.max(limit, 1), 100)
-  const url = `${GITHUB_API}/search/issues?q=repo:${repo}+is:issue${state}&sort=reactions-%2B1&order=desc&per_page=${perPage}`
+  const url = `${GITHUB_API}/search/issues?q=${encodeURIComponent(query)}&sort=reactions-%2B1&order=desc&per_page=${perPage}`
   const { body } = await fetchJson(url, options)
   return asArray(asObject(body).items).map((raw) => toIssue(raw, repo)).slice(0, limit)
 }

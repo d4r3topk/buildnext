@@ -38,12 +38,21 @@ export function getList(args: ParsedArgs, key: string): readonly string[] {
   return args.flags.get(key) ?? []
 }
 
-export function getNumber(args: ParsedArgs, key: string, fallback: number): number {
+export function getNumber(args: ParsedArgs, key: string, fallback: number, max: number): number {
   const raw = args.flags.get(key)?.at(-1)
   if (raw === undefined) return fallback
   const value = Number(raw)
-  if (!Number.isFinite(value) || value < 0) {
-    throw new Error(`--${key} must be a non-negative number, got "${raw}"`)
+  if (!Number.isInteger(value) || value < 0 || value > max) {
+    throw new Error(`--${key} must be a whole number from 0 to ${max}, got "${raw}"`)
   }
+  return value
+}
+
+const REPO_PATTERN = /^[A-Za-z0-9_.-]{1,100}\/[A-Za-z0-9_.-]{1,100}$/
+
+/** Accepts only GitHub `owner/name` identifiers, so input can't reach other API paths. */
+export function assertRepoName(value: string): string {
+  const isDotSegment = value.split('/').some((part) => part === '.' || part === '..')
+  if (!REPO_PATTERN.test(value) || isDotSegment) throw new Error(`Not a GitHub owner/name: "${value}"`)
   return value
 }
