@@ -1,7 +1,33 @@
+# Dependencies
 node_modules/
+
+# buildnext run data, reports and personal profiles (never commit these)
 .buildnext/
 buildnext-reports/
 profile.md
-.DS_Store
+!profile.example.md
+
+# Secrets and local config
+.env
+.env.*
+*.pem
+*.key
+
+# Logs and caches
 *.log
-.env*
+npm-debug.log*
+.npm/
+.cache/
+coverage/
+*.tsbuildinfo
+
+# Editors and OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# Local agent state
+.claude/settings.local.json
+.claude/agent-log.md
