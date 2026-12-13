@@ -20,6 +20,7 @@ Domain (+ builder background) → the 2 best ideas worth building, with strategy
    - target a specific niche user (not "developers"),
    - be built on ≥ 2 ranked asks (cite issue links),
    - state "why now" from signals (rising repo creation, HN interest, a platform change, an ask open for years),
+   - show search demand: run the unshipped `search` command on the idea's use case and web-search the best phrasing; record what people type and what ranks today,
    - be one job, `input → output`, buildable solo to a useful v0.1 in ≤ 4 weeks,
    - fit the builder's background where possible.
    Prefer ideas that complement the space (plugins, adapters, focused tools) over clones of the leaders.
