@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 const CACHE_TTL_MS = 24 * 60 * 60 * 1000
@@ -59,7 +59,34 @@ function cachePathFor(cacheDir: string, url: string): string {
 function readCache(path: string): JsonResponse | undefined {
   if (!existsSync(path)) return undefined
   if (Date.now() - statSync(path).mtimeMs > CACHE_TTL_MS) return undefined
-  return JSON.parse(readFileSync(path, 'utf8')) as JsonResponse
+  try {
+    return JSON.parse(readFileSync(path, 'utf8')) as JsonResponse
+  } catch {
+    return undefined // A corrupt entry is a cache miss.
+  }
+}
+
+function writeCache(cacheDir: string, path: string, result: JsonResponse): void {
+  // Private to the user (may hold private-repo issue text) and atomic via rename.
+  mkdirSync(cacheDir, { recursive: true, mode: 0o700 })
+  const temporary = `${path}.${process.pid}.tmp`
+  writeFileSync(temporary, JSON.stringify(result), { mode: 0o600 })
+  renameSync(temporary, path)
+}
+
+const GITHUB_API_HOST = 'api.github.com'
+
+export function isGithubApiUrl(url: string): boolean {
+  const parsed = new URL(url)
+  return parsed.protocol === 'https:' && parsed.hostname === GITHUB_API_HOST
+}
+
+/** The token is only ever sent to the GitHub API, whatever headers a caller passes. */
+function headersFor(url: string, headers: Readonly<Record<string, string>> | undefined): Record<string, string> {
+  const base = { ...headers }
+  if (isGithubApiUrl(url)) return base
+  const { Authorization: _dropped, ...rest } = base
+  return rest
 }
 
 function waitMsFor(response: Response, attempt: number): number {
@@ -90,13 +117,14 @@ export async function fetchJson(url: string, options: FetchOptions): Promise<Jso
   for (let attempt = 0; attempt <= MAX_RETRIES; attempt += 1) {
     const response = await fetch(url, {
       method: options.postBody ? 'POST' : 'GET',
-      headers: options.postBody ? { ...options.headers, 'Content-Type': 'application/json' } : options.headers,
+      headers: options.postBody
+        ? { ...headersFor(url, options.headers), 'Content-Type': 'application/json' }
+        : headersFor(url, options.headers),
       body: options.postBody,
     })
     if (response.ok) {
       const result: JsonResponse = { body: await response.json(), link: response.headers.get('link') }
-      mkdirSync(options.cacheDir, { recursive: true })
-      writeFileSync(cachePath, JSON.stringify(result))
+      writeCache(options.cacheDir, cachePath, result)
       return result
     }
     if (!isRetryable(response.status) || attempt === MAX_RETRIES) {
